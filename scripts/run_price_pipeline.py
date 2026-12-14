@@ -36,6 +36,12 @@ def main(argv=None):
     mode.add_argument("--download", action="store_true")
     mode.add_argument("--import", dest="imports", nargs="+", type=Path)
     parser.add_argument(
+        "--skip-unavailable",
+        action="store_true",
+        help="Leave out instruments the provider cannot serve (e.g. delisted) "
+        "instead of stopping; they are listed in unavailable.json",
+    )
+    parser.add_argument(
         "--known-at",
         help="Timezone-aware retrieval cutoff; not historical publication time",
     )
@@ -51,13 +57,25 @@ def main(argv=None):
             raise ValueError("Config requires unique IDs and an included benchmark")
         corrections = load_corrections(args.corrections)
         paths = args.imports or []
+        unavailable = []
         if args.download:
             payloads = []
             for instrument in c["instruments"]:
                 print("Downloading", instrument["ticker"], flush=True)
-                payloads.append(
-                    download_history(instrument, c["start"], c["end_exclusive"])
-                )
+                try:
+                    payloads.append(
+                        download_history(instrument, c["start"], c["end_exclusive"])
+                    )
+                except (OSError, ValueError, KeyError) as exc:
+                    if not args.skip_unavailable or instrument["kind"] != "equity":
+                        raise
+                    print("  unavailable:", exc, flush=True)
+                    unavailable.append(
+                        {
+                            "instrument_id": instrument["instrument_id"],
+                            "error": str(exc),
+                        }
+                    )
             folder = args.output / "downloads"
             folder.mkdir(parents=True, exist_ok=True)
             for p in payloads:
@@ -71,8 +89,26 @@ def main(argv=None):
         store = PriceStore(args.db)
         for path in paths:
             print(path.name, store.ingest_file(path))
+        configured = c["instruments"]
+        if args.skip_unavailable:
+            missing = set()
+            for cid in ids:
+                try:
+                    store.snapshot(cid, known_at=args.known_at)
+                except (ValueError, KeyError) as exc:
+                    if cid == c["benchmark_id"]:
+                        raise
+                    missing.add(cid)
+                    if cid not in {u["instrument_id"] for u in unavailable}:
+                        unavailable.append({"instrument_id": cid, "error": str(exc)})
+            configured = [i for i in configured if i["instrument_id"] not in missing]
+            ids = [i["instrument_id"] for i in configured]
+            args.output.mkdir(parents=True, exist_ok=True)
+            (args.output / "unavailable.json").write_text(
+                json.dumps(unavailable, indent=2), encoding="utf-8"
+            )
         snapshots = [store.snapshot(cid, known_at=args.known_at) for cid in ids]
-        for expected, snapshot in zip(c["instruments"], snapshots, strict=True):
+        for expected, snapshot in zip(configured, snapshots, strict=True):
             if expected != snapshot["instrument"]:
                 raise ValueError("Configured instrument differs from stored metadata")
         applied = []

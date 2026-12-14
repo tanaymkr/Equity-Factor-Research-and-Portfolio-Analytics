@@ -30,10 +30,10 @@ def load_prices(prices_csv, config_json, field="close"):
     equities = [
         i["instrument_id"] for i in config["instruments"] if i["kind"] == "equity"
     ]
-    missing = sorted(set(equities) - set(wide.columns))
-    if missing:
-        raise ValueError(f"No prices for configured equities: {missing[:5]}")
-    return wide.loc[benchmark.index, equities], benchmark, config
+    # Configured equities with no prices at all (for example delisted
+    # securities the vendor no longer serves) stay as empty columns, so they
+    # are visibly missing rather than silently dropped.
+    return wide.reindex(index=benchmark.index, columns=equities), benchmark, config
 
 
 def month_ends(benchmark):

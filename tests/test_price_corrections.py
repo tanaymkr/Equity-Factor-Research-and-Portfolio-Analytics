@@ -206,7 +206,8 @@ def test_report_lists_corrections(tmp_path):
     assert json.loads((tmp_path / "summary.json").read_text())["price_corrections"]
 
 
-def test_pipeline_applies_corrections_end_to_end(tmp_path, capsys):
+@pytest.mark.parametrize("skip", [False, True])
+def test_pipeline_applies_corrections_end_to_end(tmp_path, capsys, skip):
     import importlib.util
 
     spec = importlib.util.spec_from_file_location(
@@ -230,7 +231,7 @@ def test_pipeline_applies_corrections_end_to_end(tmp_path, capsys):
         "end_exclusive": "2026-01-05",
         "benchmark_id": "B",
         "return_basis": "price",
-        "instruments": [snapshot(c, [1])["instrument"] for c in "A"]
+        "instruments": [snapshot(c, [1])["instrument"] for c in ("AZ" if skip else "A")]
         + [snapshot("B", [1], kind="price_index")["instrument"]],
     }
     (tmp_path / "config.json").write_text(json.dumps(config))
@@ -247,6 +248,7 @@ def test_pipeline_applies_corrections_end_to_end(tmp_path, capsys):
             str(tmp_path / "out"),
             "--import",
             *map(str, files),
+            *(["--skip-unavailable"] if skip else []),
         ]
     )
     assert code == 0, capsys.readouterr().err
@@ -254,3 +256,6 @@ def test_pipeline_applies_corrections_end_to_end(tmp_path, capsys):
     rows = (tmp_path / "out/prices.csv").read_text(encoding="utf-8-sig").splitlines()
     first_a = next(r for r in rows if r.startswith("A,2026-01-01"))
     assert first_a.split(",")[2] == "40.0"
+    if skip:
+        unavailable = json.loads((tmp_path / "out/unavailable.json").read_text())
+        assert [u["instrument_id"] for u in unavailable] == ["Z"]
