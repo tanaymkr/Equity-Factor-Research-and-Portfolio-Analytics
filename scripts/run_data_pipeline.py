@@ -42,9 +42,7 @@ def main(argv=None):
             f"{args.company_id} publication cutoff: {args.as_of}; {len(report.years)} annual periods"
         )
         print(f"Open: {(args.output / 'analysis.html').resolve()}")
-        print(
-            "DEMO is synthetic test data. TEGA and WABAG use sourced reported statements."
-        )
+        print("DEMO is synthetic test data. TEGA and WABAG use sourced reported statements.")
     except (DataStoreError, OSError) as exc:
         parser.exit(2, f"Data step stopped: {exc}\n")
 

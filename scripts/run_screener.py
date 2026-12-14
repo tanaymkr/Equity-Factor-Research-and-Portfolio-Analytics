@@ -26,9 +26,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if not args.db.is_file():
-            raise ValueError(
-                "Database missing. Run scripts/Run_Company_Analysis.bat first."
-            )
+            raise ValueError("Database missing. Run scripts/Run_Company_Analysis.bat first.")
         config = json.loads(args.config.read_text(encoding="utf-8"))
         if args.as_of:
             config["as_of"] = args.as_of
