@@ -21,7 +21,7 @@ and each produces a result that can be read on its own.
 | --- | --- | --- |
 | 0. Clean-up | Remove the company valuation code; add pandas and NumPy; README states only what exists | Done |
 | 1. Corporate actions | Sourced corrections for the Vedanta and Tata Motors demergers and the Trent bonus issue, checked against the vendor series before they are applied | Done |
-| 2. Momentum | Signal construction (winsorised, standardised), information coefficient, quintile spreads, signal decay; then a backtest with transaction costs and a held-back test period | Momentum study |
+| 2. Momentum | Signal construction (winsorised, standardised), information coefficient, quintile spreads, signal decay; then a backtest with transaction costs and a held-back test period. Also corrected the over-adjusted Motherson demerger | Done: no momentum effect in 2022–2026 ([study](research/momentum-study.md)) |
 | 3. Momentum index | Written methodology (eligibility, selection, weighting, caps, rebalance dates), daily index levels, turnover, comparison with the Nifty 100 | Index methodology and levels |
 | 4. Low volatility | Second price-based factor, analysed the same way | Factor comparison |
 | 5. Portfolio construction and risk | Equal, signal, inverse-volatility and minimum-variance weights with caps; an optimiser with risk, turnover and position limits; shrinkage covariance; VaR, Expected Shortfall, drawdown, beta, sector exposure and stress tests; attribution | Portfolio study |

@@ -6,13 +6,19 @@
 A Python and SQLite platform for factor research on Indian listed equities.
 It stores financial statements and index membership as of the date they were
 public, holds five and a half years of audited daily prices for the Nifty 100,
-and is being extended into factor signals, backtests, a rules-based momentum
-index and portfolio construction.
+and runs factor studies on them: signal analysis first, then a backtest with
+costs and a held-back test period.
 
 Built by [Tanay Malekar](https://github.com/tanaymkr).
 
 ## Highlights
 
+- **Momentum study.** 12-1 momentum on the Nifty 100, May 2022 to September
+  2026: information coefficient −0.001 (t = −0.03), no spread between top and
+  bottom fifths. The momentum portfolio beat the index by 13 points a year,
+  but no more than an equal-weighted portfolio of every stock, so the edge came
+  from equal weighting and survivorship bias, not momentum
+  ([write-up](docs/research/momentum-study.md)).
 - **Point-in-time financial data.** Every filing version is stored with its
   publication date, so a query reconstructs what was public on any date
   rather than what is known today. Complete statements are loaded only after
@@ -29,7 +35,7 @@ Built by [Tanay Malekar](https://github.com/tanaymkr).
 - **Fundamental analysis and screening.** Growth, margins, returns on
   capital, leverage and cash conversion from dated statements, with a
   configurable screener.
-- **Tested.** 144 automated tests run in continuous integration on every push.
+- **Tested.** 155 automated tests run in continuous integration on every push.
 
 ## Screenshots
 
@@ -49,9 +55,9 @@ Built by [Tanay Malekar](https://github.com/tanaymkr).
 | Screening | ✅&nbsp;Done | Configurable filters on dated fundamentals |
 | Price data | ✅&nbsp;Done | Immutable price snapshots, corporate actions, benchmark-calendar returns |
 | Research universe | ✅&nbsp;Done | Nifty 100 dated membership, company master, survivorship guard |
-| Corporate-action corrections | ✅&nbsp;Done | Sourced factors for the Vedanta and Tata Motors demergers and the Trent bonus, verified against the vendor series |
-| Momentum study | 🔜&nbsp;Next | Signal, information coefficient, quintile spreads, backtest with costs |
-| Momentum index | ⏳&nbsp;Planned | Written methodology, daily index levels, turnover |
+| Corporate-action corrections | ✅&nbsp;Done | Sourced factors for the Vedanta, Tata Motors and Motherson demergers and the Trent bonus, verified against the vendor series |
+| Momentum study | ✅&nbsp;Done | Signal, information coefficient, quintile spreads, decay, backtest with costs and a held-back test period |
+| Momentum index | 🔜&nbsp;Next | Written methodology, daily index levels, turnover |
 | Portfolio construction and risk | ⏳&nbsp;Planned | Weighting schemes, optimiser, VaR / Expected Shortfall, stress tests |
 | Value and quality factors | ⏳&nbsp;Planned | Needs fundamentals for the whole universe |
 
@@ -86,6 +92,7 @@ python -m pip install -e .
 
 python scripts/run_company_analysis.py   # load statements into SQL and compare companies
 python scripts/run_screener.py           # fundamental screener
+python scripts/run_momentum_study.py     # momentum study (needs the Nifty 100 prices below)
 ```
 
 The research universe and prices need an internet connection:
@@ -98,7 +105,7 @@ python scripts/run_price_pipeline.py --download --config outputs/universe/NIFTY1
 Reports are written to `outputs/` (not committed). On Windows, each step also
 has a double-click launcher in `scripts/` (`Run_Company_Analysis.bat`,
 `Run_Screener.bat`, `Run_Universe.bat`, `Run_Universe_Prices.bat`,
-`Run_Price_Corrections.bat`, `Run_Price_Pipeline.bat`). Each opens its report when it finishes.
+`Run_Price_Corrections.bat`, `Run_Price_Pipeline.bat`, `Run_Momentum_Study.bat`). Each opens its report when it finishes.
 
 ### Development
 
@@ -117,6 +124,7 @@ src/equity_analytics/
   data/          financial-statement database, as-of queries, comparison
   financials/    statement contract, reconciliation, validation, ratios
   screening/     fundamental screener
+  research/      signals, signal analysis, backtests, study reports
   universe/      NSE index membership and company master
   market/        price snapshots, returns, reports
 scripts/         command-line entry points and Windows launchers
@@ -152,7 +160,7 @@ notebooks/       walkthrough of the ratio engine
 | [Screener](docs/guides/screener.md) | [Financial-analysis conventions](docs/FINANCIAL_ANALYSIS_METHODS.md) |
 | [Research universe](docs/guides/universe.md) | [Code walkthrough](docs/FINANCIAL_ANALYSIS_WALKTHROUGH.md) |
 | [Price data](docs/guides/price-data.md) | [Tega FY2026 statements](docs/TEGA_FY2026_STATEMENTS.md) · [FY2024–25](docs/TEGA_FY2025_STATEMENTS.md) |
-| | [Architecture](docs/PLATFORM_ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) |
+| [Momentum study](docs/research/momentum-study.md) | [Architecture](docs/PLATFORM_ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) |
 
 ## Data sources
 

@@ -20,6 +20,12 @@ Factor rules:
   from the demerged businesses, so the factor removes exactly the value that
   left and no market movement.
 - bonus: shares held / (shares held + bonus shares).
+- demerger_overadjusted: the vendor adjusted for a demerger, but by too much,
+  leaving a false rise on the ex-date. The factor (above 1) moves the earlier
+  prices to where the demerger rule above would put them:
+  pre-open price x later adjustments / vendor's previous close, where later
+  adjustments is the product of the vendor's bonus or split factors after
+  the event (its prices are on today's share basis).
 """
 
 import copy
@@ -29,7 +35,7 @@ from pathlib import Path
 
 from .store import iso_date
 
-EVENTS = {"demerger", "bonus"}
+EVENTS = {"demerger", "bonus", "demerger_overadjusted"}
 FIELDS = ("close", "adjusted_close")
 
 
@@ -51,6 +57,17 @@ def correction_factor(correction):
         held = _positive(inputs["shares_held"], "shares_held")
         new = _positive(inputs["bonus_shares"], "bonus_shares")
         return held / (held + new)
+    if event == "demerger_overadjusted":
+        before = _positive(inputs["previous_close"], "previous_close")
+        spos = _positive(inputs["spos_price"], "spos_price")
+        later = _positive(inputs["later_adjustment"], "later_adjustment")
+        vendor = _positive(inputs["vendor_previous_close"], "vendor_previous_close")
+        if spos >= before or later > 1:
+            raise ValueError("Invalid demerger or later-adjustment inputs")
+        factor = spos * later / vendor
+        if factor <= 1:
+            raise ValueError("An over-adjusted demerger must raise earlier prices")
+        return factor
     raise ValueError(f"Unsupported correction event: {event}")
 
 

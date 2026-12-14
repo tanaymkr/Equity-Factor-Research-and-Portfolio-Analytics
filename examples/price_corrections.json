@@ -4,6 +4,37 @@
   "notes": "Corrections for corporate actions that Yahoo Finance did not adjust, found by the October 2026 Nifty 100 price audit. Each factor multiplies every price before apply_before. Factors are computed from the inputs below; see src/equity_analytics/market/corrections.py for the rules and the check against the vendor series.",
   "corrections": [
     {
+      "instrument_id": "MOTHERSON",
+      "event": "demerger_overadjusted",
+      "ex_date": "2022-01-14",
+      "apply_before": "2022-01-14",
+      "inputs": {
+        "previous_close": 234.8,
+        "spos_price": 200.0,
+        "later_adjustment": 0.4444444444444444,
+        "vendor_previous_close": 64.151299
+      },
+      "description": "Motherson Sumi Systems demerged its domestic wiring-harness business (1 Motherson Sumi Wiring share per share held). The market valued the demerged business at Rs 34.80 a share, so the parent's pre-open price was Rs 200.00 against a previous close of Rs 234.80. Yahoo over-adjusted the earlier prices (implied factor about 0.61 instead of 0.85), leaving a false 28.6% rise on the ex-date. Later adjustment 4/9 = two 1:2 bonus issues (ex-dates 3 October 2022 and 18 July 2025); vendor previous close is Yahoo's 13 January 2022 close in the October 2026 download.",
+      "sources": [
+        {
+          "title": "Zerodha: Adjustment of futures and options contracts of MOTHERSUMI (ex-date 14 January 2022)",
+          "url": "https://zerodha.com/marketintel/bulletin/313884/adjustment-of-futures-and-options-contracts-of-mothersumi"
+        },
+        {
+          "title": "Zee Business: Motherson Sumi demerger, previous close Rs 234.80",
+          "url": "https://www.zeebiz.com/market-news/news-motherson-sumi-demerger-shares-decline-9-ahead-of-record-date-176177"
+        },
+        {
+          "title": "IIFL: Motherson Sumi Wiring India shares list today (demerged business valued at Rs 34.8 a share)",
+          "url": "https://www.indiainfoline.com/news/markets/motherson-sumi-wiring-india-shares-list-today"
+        },
+        {
+          "title": "Trendlyne: Samvardhana Motherson bonus history (1:2 on 3 October 2022 and 18 July 2025)",
+          "url": "https://trendlyne.com/equity/Bonus/MOTHERSON/878/samvardhana-motherson-international-ltd-bonus"
+        }
+      ]
+    },
+    {
       "instrument_id": "TMPV",
       "event": "demerger",
       "ex_date": "2025-10-14",
