@@ -153,6 +153,7 @@ def synthetic_inputs(tmp_path):
     (tmp_path / "config.json").write_text(json.dumps(config))
     rules = json.loads((ROOT / "examples/momentum_study.json").read_text())
     rules["test_period_from"] = "2023-09-01"
+    rules.pop("membership", None)
     (tmp_path / "rules.json").write_text(json.dumps(rules))
 
 
@@ -186,3 +187,41 @@ def test_study_finds_planted_momentum_end_to_end(tmp_path, capsys):
     html = (tmp_path / "out/report.html").read_text(encoding="utf-8")
     assert "Survivorship bias" in html and "<svg" in html
     assert set(summary["cost_sensitivity"]) == {"0", "10", "20", "40", "60"}
+
+
+def test_point_in_time_membership_limits_scores(tmp_path):
+    from equity_analytics.research import momentum_study
+
+    synthetic_inputs(tmp_path)
+    config = json.loads((tmp_path / "config.json").read_text())
+    # S00 joined the index on 2023-06-30; S01 left it then.
+    config["universe"]["former_members"] = ["S01"]
+    config["universe"]["effective_on"] = "2024-02-01"
+    (tmp_path / "config.json").write_text(json.dumps(config))
+    changes = {
+        "schema_version": 1,
+        "universe_id": "TEST",
+        "anchor": {"effective_on": "2024-02-01"},
+        "reliable_from": "2022-01-01",
+        "changes": [
+            {
+                "effective_on": "2023-06-30",
+                "excluded": ["S01"],
+                "included": ["S00"],
+                "source": {"title": "t", "url": "https://example.com"},
+            }
+        ],
+    }
+    (tmp_path / "changes.json").write_text(json.dumps(changes))
+    rules = json.loads((tmp_path / "rules.json").read_text())
+    rules["membership"] = str(tmp_path / "changes.json")
+    rules["analysis"]["minimum_names"] = 20
+    result = momentum_study.run(
+        tmp_path / "prices.csv", tmp_path / "config.json", rules
+    )
+    scores = result["scores"]
+    before = scores.loc[:"2023-05-31"]
+    after = scores.loc["2023-06-30":]
+    assert before["S00"].isna().all() and before["S01"].notna().all()
+    assert after["S00"].notna().all() and after["S01"].isna().all()
+    assert result["membership"]["members_per_date"] == [39, 39]

@@ -72,6 +72,7 @@ def write(result, output):
         for k in (
             "rules",
             "universe",
+            "membership",
             "benchmark_id",
             "price_dates",
             "stocks",
@@ -105,7 +106,8 @@ def render(result):
     ic_full = result["ic_summary"]["Full period"]
     labels = [_month(d) for d in result["series"].index]
 
-    bias = result["universe"].get("survivorship_biased")
+    membership = result.get("membership")
+    bias = result["universe"].get("survivorship_biased") and not membership
     significant = ic_full["t_stat"] is not None and abs(ic_full["t_stat"]) >= 2
     if not significant:
         ic_verdict = "Not distinguishable from zero."
@@ -164,6 +166,25 @@ def render(result):
         if bias
         else ""
     )
+    if membership:
+        share = membership["priced_member_months"] / membership["member_months"]
+        never = membership["members_never_priced"]
+        lo_n, hi_n = membership["members_per_date"]
+        warning = (
+            '<div class="card"><b>Point-in-time universe.</b> Each month uses the '
+            "Nifty 100 list that was in force on that date, rebuilt from "
+            f"{membership['changes']} dated NSE changes since "
+            f"{escape(membership['point_in_time_from'])} ({lo_n}–{hi_n} members). "
+            "Companies that later left the index are included while they were "
+            "members, and companies that joined later are excluded until they "
+            f"joined. {pct(share, 1)} of member-months have prices"
+            + (
+                "; members with no prices from the vendor: " + escape(", ".join(never))
+                if never
+                else ""
+            )
+            + ".</div>"
+        )
 
     growth = []
     start = result["trades"]["start"].iloc[0]

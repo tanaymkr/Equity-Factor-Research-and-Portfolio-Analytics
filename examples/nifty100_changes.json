@@ -1,0 +1,303 @@
+{
+  "schema_version": 1,
+  "universe_id": "NIFTY100",
+  "anchor": {
+    "effective_on": "2026-10-23",
+    "description": "Constituent list downloaded from NSE on 23 October 2026 and stored by run_universe.py; every earlier list is rebuilt from it by undoing the changes below, latest first."
+  },
+  "reliable_from": "2022-03-31",
+  "_reliable_from_note": "The list in force before 31 March 2022 depends on the September 2021 review, whose NSE press release is an image-only PDF that has not been transcribed. Membership is therefore only reconstructed from 31 March 2022.",
+  "aliases": {
+    "ZOMATO": "ETERNAL",
+    "TATAMOTORS": "TMPV",
+    "LTI": "LTM",
+    "LTIM": "LTM",
+    "ADANITRANS": "ADANIENSOL",
+    "MCDOWELL-N": "UNITDSPR",
+    "CADILAHC": "ZYDUSLIFE"
+  },
+  "_aliases_note": "Old NSE symbols mapped to the identifier the company has in the anchor list or in later changes.",
+  "not_tracked": {
+    "temporary_demerger_entities": "When a constituent demerges, NSE briefly adds the demerged company to the index at a notional price and removes it after listing (for example Jio Financial Services in July 2023, ITC Hotels in January 2025, Tata Motors' commercial-vehicle business in October 2025 and Kwality Wall's in late 2025). These entries have no tradable price and are not recorded here."
+  },
+  "changes": [
+    {
+      "effective_on": "2026-09-30",
+      "kind": "semi-annual review",
+      "excluded": [
+        "INDHOTEL",
+        "LODHA",
+        "RECLTD",
+        "SHREECEM",
+        "UNITDSPR"
+      ],
+      "included": [
+        "BSE",
+        "POWERINDIA",
+        "POLYCAB",
+        "VAML",
+        "IDEA"
+      ],
+      "source": {
+        "title": "NSE Indices press release, 10 August 2026",
+        "url": "https://niftyindices.com/Press_Release/ind_prs10082026.pdf"
+      }
+    },
+    {
+      "effective_on": "2026-03-30",
+      "kind": "semi-annual review",
+      "excluded": [
+        "BAJAJHFL",
+        "HAVELLS",
+        "ICICIGI",
+        "NAUKRI",
+        "JSWENERGY",
+        "LICI"
+      ],
+      "included": [
+        "CUMMINSIND",
+        "HDFCAMC",
+        "MUTHOOTFIN",
+        "TATACAP",
+        "TMCV",
+        "UNIONBANK"
+      ],
+      "source": {
+        "title": "NSE Indices press release, 23 February 2026",
+        "url": "https://niftyindices.com/Press_Release/ind_prs23022026.pdf"
+      }
+    },
+    {
+      "effective_on": "2025-09-30",
+      "kind": "semi-annual review",
+      "excluded": [
+        "DABUR",
+        "HEROMOTOCO",
+        "ICICIPRULI",
+        "INDUSINDBK",
+        "SWIGGY"
+      ],
+      "included": [
+        "HINDZINC",
+        "MAXHEALTH",
+        "MAZDOCK",
+        "ENRIN",
+        "SOLARINDS"
+      ],
+      "source": {
+        "title": "NSE Indices press release, 22 August 2025",
+        "url": "https://niftyindices.com/Press_Release/ind_prs22082025.pdf"
+      }
+    },
+    {
+      "effective_on": "2025-03-28",
+      "kind": "semi-annual review",
+      "excluded": [
+        "ATGL",
+        "BHEL",
+        "IRCTC",
+        "NHPC",
+        "UNIONBANK"
+      ],
+      "included": [
+        "BAJAJHFL",
+        "CGPOWER",
+        "HYUNDAI",
+        "INDHOTEL",
+        "SWIGGY"
+      ],
+      "source": {
+        "title": "NSE Indices press release, 21 February 2025",
+        "url": "https://nsearchives.nseindia.com/web/sites/default/files/2025-02/ind_prs21022025.pdf"
+      }
+    },
+    {
+      "effective_on": "2024-09-30",
+      "kind": "semi-annual review",
+      "excluded": [
+        "BERGEPAINT",
+        "COLPAL",
+        "MARICO",
+        "SBICARD",
+        "SRF"
+      ],
+      "included": [
+        "BHEL",
+        "JSWENERGY",
+        "LODHA",
+        "NHPC",
+        "UNIONBANK"
+      ],
+      "source": {
+        "title": "NSE Indices press release, 23 August 2024",
+        "url": "https://niftyindices.com/Press_Release/ind_prs23082024.pdf"
+      }
+    },
+    {
+      "effective_on": "2024-08-30",
+      "kind": "corporate action",
+      "excluded": [
+        "TATAMTRDVR"
+      ],
+      "included": [],
+      "source": {
+        "title": "NSE Indices press release, 23 August 2024 (Tata Motors DVR)",
+        "url": "https://niftyindices.com/Press_Release/ind_prs23082024_1.pdf"
+      },
+      "note": "Tata Motors 'A' ordinary (DVR) shares were cancelled and exchanged for ordinary shares; the index returned to 100 securities."
+    },
+    {
+      "effective_on": "2024-03-28",
+      "kind": "semi-annual review",
+      "excluded": [
+        "AWL",
+        "MUTHOOTFIN",
+        "PIIND",
+        "PGHH",
+        "UPL"
+      ],
+      "included": [
+        "ADANIPOWER",
+        "IRFC",
+        "JIOFIN",
+        "PFC",
+        "RECLTD"
+      ],
+      "source": {
+        "title": "NSE Indices press release, 28 February 2024",
+        "url": "https://www.niftyindices.com/Press_Release/ind_prs28022024.pdf"
+      }
+    },
+    {
+      "effective_on": "2023-09-29",
+      "kind": "semi-annual review",
+      "excluded": [
+        "ACC",
+        "NYKAA",
+        "HDFCAMC",
+        "INDUSTOWER",
+        "PAGEIND"
+      ],
+      "included": [
+        "PNB",
+        "SHRIRAMFIN",
+        "TRENT",
+        "TVSMOTOR",
+        "ZYDUSLIFE",
+        "TATAMTRDVR"
+      ],
+      "source": {
+        "title": "NSE Indices press release, 17 August 2023",
+        "url": "https://www.niftyindices.com/Press_Release/ind_prs17082023.pdf"
+      },
+      "note": "Tata Motors DVR shares were added as a separate security, so the index held 101 securities until 30 August 2024."
+    },
+    {
+      "effective_on": "2023-07-13",
+      "kind": "corporate action",
+      "excluded": [
+        "HDFC"
+      ],
+      "included": [
+        "JINDALSTEL"
+      ],
+      "source": {
+        "title": "NSE Indices press release, 4 July 2023",
+        "url": "https://www.niftyindices.com/Press_Release/ind_prs04072023.pdf"
+      },
+      "note": "HDFC Ltd merged into HDFC Bank."
+    },
+    {
+      "effective_on": "2023-03-31",
+      "kind": "semi-annual review",
+      "excluded": [
+        "BANDHANBNK",
+        "BIOCON",
+        "GLAND",
+        "MPHASIS",
+        "PAYTM"
+      ],
+      "included": [
+        "ABB",
+        "AWL",
+        "CANBK",
+        "PAGEIND",
+        "VBL"
+      ],
+      "source": {
+        "title": "NSE Indices press release, 17 February 2023",
+        "url": "https://niftyindices.com/Press_Release/ind_prs17022023_1.pdf"
+      }
+    },
+    {
+      "effective_on": "2022-09-30",
+      "kind": "semi-annual review",
+      "excluded": [
+        "JUBLFOOD",
+        "LUPIN",
+        "MINDTREE",
+        "PNB",
+        "SAIL",
+        "ZYDUSLIFE"
+      ],
+      "included": [
+        "ATGL",
+        "BEL",
+        "HAL",
+        "IRCTC",
+        "MPHASIS",
+        "MOTHERSON"
+      ],
+      "source": {
+        "title": "NSE Indices press release, 1 September 2022",
+        "url": "https://www.niftyindices.com/Press_Release/ind_prs01092022.pdf"
+      },
+      "note": "MindTree was excluded ahead of its amalgamation with Larsen & Toubro Infotech."
+    },
+    {
+      "effective_on": "2022-08-08",
+      "kind": "corporate action",
+      "excluded": [
+        "NMDC",
+        "PEL"
+      ],
+      "included": [
+        "LICI",
+        "TATAPOWER"
+      ],
+      "source": {
+        "title": "NSE Indices press release, 11 July 2022",
+        "url": "https://niftyindices.com/Press_Release/ind_prs11072022.pdf"
+      },
+      "note": "NMDC and Piramal Enterprises were replaced on account of their demerger schemes."
+    },
+    {
+      "effective_on": "2022-03-31",
+      "kind": "semi-annual review",
+      "excluded": [
+        "AUROPHARMA",
+        "HINDPETRO",
+        "IGL",
+        "JINDALSTEL",
+        "YESBANK"
+      ],
+      "included": [
+        "NYKAA",
+        "MINDTREE",
+        "PAYTM",
+        "SRF",
+        "ZOMATO"
+      ],
+      "source": {
+        "title": "NSE Indices press release, 24 February 2022",
+        "url": "https://www.niftyindices.com/Press_Release/ind_prs24022022_1.pdf"
+      }
+    }
+  ],
+  "delisted": {
+    "HDFC": "Merged into HDFC Bank, July 2023",
+    "MINDTREE": "Merged into Larsen & Toubro Infotech, November 2022",
+    "TATAMTRDVR": "Exchanged for Tata Motors ordinary shares, September 2024"
+  },
+  "_delisted_note": "Yahoo Finance may not serve delisted securities. Any former member whose prices cannot be downloaded is left out of the investable universe while it was a member, and the study reports how many members had no prices."
+}

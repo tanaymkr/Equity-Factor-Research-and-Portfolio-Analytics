@@ -145,14 +145,50 @@ gaps or source the index history from NSE (niftyindices.com).
 The factor step needs an explicit corporate-action adjustment table (or a
 documented exclusion window) for these cases before momentum is computed.
 
+## Historical membership (point-in-time universe)
+
+Using the October 2026 list for earlier years is survivorship bias: companies
+that fell out of the index are missing, and companies that joined after
+rising are counted too early. Earlier lists are therefore rebuilt from NSE's
+dated changes.
+
+[`examples/nifty100_changes.json`](../../examples/nifty100_changes.json)
+records every Nifty 100 change since 31 March 2022: ten semi-annual reviews
+and three corporate-action replacements, each with its NSE Indices press
+release. `run_universe_history.py` starts from the stored October 2026 list
+and undoes the changes, latest first. Each step is checked: every company a
+change included must be in the later list and every company it excluded
+must not be, so a mistyped symbol or a missing change stops the rebuild. The
+rebuilt lists have 100 members at every step (101 from September 2023 to
+August 2024, while Tata Motors' DVR shares were a separate constituent).
+
+- **Coverage starts on 31 March 2022.** The September 2021 review's press
+  release is an image-only PDF that has not been transcribed, so earlier
+  dates are refused.
+- **Renamed symbols** (Zomato → Eternal, Tata Motors → TMPV, L&T Infotech →
+  LTIMindtree → LTM, Adani Transmission → Adani Energy Solutions) are mapped
+  to their current identifiers.
+- **Temporary demerger entries** (a demerged company NSE adds at a notional
+  price until it lists, such as Jio Financial Services in 2023) are not
+  recorded; they had no tradable price.
+- **46 former members** are added to the price download. Delisted
+  securities that Yahoo no longer serves (possibly HDFC Ltd, MindTree and
+  the Tata Motors DVR) cannot be priced; the download skips them, lists them
+  in `unavailable.json`, and the study reports them.
+
+Run it by double-clicking `scripts/Run_Universe_History_Prices.bat`, or:
+
+```bash
+python scripts/run_universe.py
+python scripts/run_universe_history.py
+python scripts/run_price_pipeline.py --download --skip-unavailable --config outputs/universe/NIFTY100/market_config_history.json --output outputs/prices/NIFTY100_HISTORY
+```
+
 ## Not yet covered
 
 - Financial statements for the members. The universe defines *who*; loading
   their annual statements into the financial store needs a data-source decision.
-- Historical lists before the first import, and symbol-rename aliases.
-- The price pipeline stops if any single ticker fails to download; with ~100
-  names, check the console and rerun or remove the failing ticker from the
-  generated config.
+- Membership before 31 March 2022.
 
 ## Verification
 

@@ -1,8 +1,8 @@
 """Momentum study on the Nifty 100: signal analysis, then a backtest with costs.
 
-Reads the corrected prices written by the price pipeline
-(outputs/prices/NIFTY100/prices.csv), so run Run_Universe_Prices.bat or
-Run_Price_Corrections.bat first.
+Reads the corrected prices of every company that was a Nifty 100 member
+since March 2022 (outputs/prices/NIFTY100_HISTORY/prices.csv), so run
+Run_Universe_History_Prices.bat first.
 """
 
 import argparse
@@ -18,12 +18,14 @@ from equity_analytics.research import momentum_report, momentum_study
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--prices", type=Path, default=ROOT / "outputs/prices/NIFTY100/prices.csv"
+        "--prices",
+        type=Path,
+        default=ROOT / "outputs/prices/NIFTY100_HISTORY/prices.csv",
     )
     parser.add_argument(
         "--config",
         type=Path,
-        default=ROOT / "outputs/universe/NIFTY100/market_config.json",
+        default=ROOT / "outputs/universe/NIFTY100/market_config_history.json",
     )
     parser.add_argument(
         "--rules", type=Path, default=ROOT / "examples/momentum_study.json"

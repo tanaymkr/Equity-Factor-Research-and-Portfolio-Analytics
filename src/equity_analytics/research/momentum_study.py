@@ -4,6 +4,7 @@ from itertools import pairwise
 
 import pandas as pd
 
+from ..universe import history as index_history
 from . import analysis, backtest, panel, signals
 
 
@@ -17,6 +18,34 @@ def _periods(index, test_from):
     ]
 
 
+def point_in_time_mask(config, changes_path, dates, columns):
+    """Membership on each date, rebuilt from the dated index changes."""
+    history = index_history.load_changes(changes_path)
+    former = set(config.get("universe", {}).get("former_members", []))
+    if not former:
+        raise ValueError(
+            "The price config has no former members; build it with "
+            "run_universe_history.py so the universe is point-in-time"
+        )
+    anchor = [c for c in columns if c not in former]
+    periods = index_history.rebuild(anchor, history)
+    dates = [d for d in dates if d.date().isoformat() >= history["reliable_from"]]
+    mask = index_history.membership_matrix(dates, periods, history, columns)
+    return mask, history
+
+
+def coverage(mask, monthly):
+    """How many members on each date had a price to trade on."""
+    priced = monthly.reindex(mask.index).notna() & mask
+    unpriced = sorted(c for c in mask.columns if mask[c].any() and not priced[c].any())
+    return {
+        "member_months": int(mask.values.sum()),
+        "priced_member_months": int(priced.values.sum()),
+        "members_never_priced": unpriced,
+        "members_per_date": [int(mask.sum(axis=1).min()), int(mask.sum(axis=1).max())],
+    }
+
+
 def run(prices_csv, config_json, rules):
     daily, benchmark, config = panel.load_prices(prices_csv, config_json)
     rebalance = panel.month_ends(benchmark)
@@ -24,6 +53,17 @@ def run(prices_csv, config_json, rules):
     s, a = rules["signal"], rules["analysis"]
     lo, hi = s["winsorise"]
     raw = signals.momentum(monthly, s["lookback_months"], s["skip_months"])
+    membership = mask = None
+    if rules.get("membership"):
+        mask, history = point_in_time_mask(
+            config, rules["membership"], raw.index, raw.columns
+        )
+        raw = raw.loc[mask.index].where(mask)
+        membership = {
+            "point_in_time_from": history["reliable_from"],
+            "changes": len(history["changes"]),
+            **coverage(mask, monthly),
+        }
     scores = signals.zscore(signals.winsorise(raw, lo, hi))
     scores = scores.loc[signals.valid_rows(scores, a["minimum_names"])]
     next_month = signals.forward_returns(monthly).loc[scores.index]
@@ -44,11 +84,10 @@ def run(prices_csv, config_json, rules):
 
     robustness = {}
     for lookback in a.get("robustness_lookbacks", []):
-        alt = signals.zscore(
-            signals.winsorise(
-                signals.momentum(monthly, lookback, s["skip_months"]), lo, hi
-            )
-        ).reindex(scores.index)
+        alt = signals.momentum(monthly, lookback, s["skip_months"])
+        if mask is not None:
+            alt = alt.loc[mask.index].where(mask)
+        alt = signals.zscore(signals.winsorise(alt, lo, hi)).reindex(scores.index)
         robustness[lookback] = analysis.summarise(
             analysis.information_coefficient(alt, next_month, a["minimum_names"])
         )
@@ -90,6 +129,7 @@ def run(prices_csv, config_json, rules):
     return {
         "rules": rules,
         "universe": config.get("universe", {}),
+        "membership": membership,
         "benchmark_id": config["benchmark_id"],
         "price_dates": [str(daily.index.min().date()), str(daily.index.max().date())],
         "stocks": int(daily.shape[1]),
