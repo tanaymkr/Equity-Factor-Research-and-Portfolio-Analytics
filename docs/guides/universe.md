@@ -171,10 +171,12 @@ August 2024, while Tata Motors' DVR shares were a separate constituent).
 - **Temporary demerger entries** (a demerged company NSE adds at a notional
   price until it lists, such as Jio Financial Services in 2023) are not
   recorded; they had no tradable price.
-- **46 former members** are added to the price download. Delisted
-  securities that Yahoo no longer serves (possibly HDFC Ltd, MindTree and
-  the Tata Motors DVR) cannot be priced; the download skips them, lists them
-  in `unavailable.json`, and the study reports them.
+- **46 former members** are added to the price download. Yahoo no longer
+  serves four delisted or merged securities (HDFC Ltd, MindTree, Piramal
+  Enterprises and the Tata Motors DVR) and has ICICI Prudential Life only from
+  July 2026. The download skips what it cannot get and lists it in
+  `unavailable.json`; these companies are left out while they were members,
+  about 1.4% of member-months.
 
 Run it by double-clicking `scripts/Run_Universe_History_Prices.bat`, or:
 

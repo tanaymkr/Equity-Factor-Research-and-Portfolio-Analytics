@@ -22,6 +22,7 @@ and each produces a result that can be read on its own.
 | 0. Clean-up | Remove the company valuation code; add pandas and NumPy; README states only what exists | Done |
 | 1. Corporate actions | Sourced corrections for the Vedanta and Tata Motors demergers and the Trent bonus issue, checked against the vendor series before they are applied | Done |
 | 2. Momentum | Signal construction (winsorised, standardised), information coefficient, quintile spreads, signal decay; then a backtest with transaction costs and a held-back test period. Also corrected the over-adjusted Motherson demerger | Done: no momentum effect in 2022–2026 ([study](research/momentum-study.md)) |
+| 2b. Point-in-time universe | Nifty 100 lists for every date since March 2022 rebuilt from dated NSE changes; prices for former members; study rerun | Done: survivorship bias measured at 14 points a year for momentum |
 | 3. Momentum index | Written methodology (eligibility, selection, weighting, caps, rebalance dates), daily index levels, turnover, comparison with the Nifty 100 | Index methodology and levels |
 | 4. Low volatility | Second price-based factor, analysed the same way | Factor comparison |
 | 5. Portfolio construction and risk | Equal, signal, inverse-volatility and minimum-variance weights with caps; an optimiser with risk, turnover and position limits; shrinkage covariance; VaR, Expected Shortfall, drawdown, beta, sector exposure and stress tests; attribution | Portfolio study |
@@ -39,6 +40,9 @@ and each produces a result that can be read on its own.
 
 ## Known data limits
 
-Historical index membership before October 2026, symbol-rename aliases, and
-Yahoo's six missing NIFTY 100 index days must be resolved or documented before
-a backtest is reported.
+- Index membership is reconstructed from 31 March 2022; the September 2021
+  review's press release is an image-only PDF not yet transcribed.
+- Five former members have no vendor prices while they were members (about
+  1.4% of member-months).
+- Yahoo is missing six NIFTY 100 index days; returns spanning them are left
+  missing rather than filled.
