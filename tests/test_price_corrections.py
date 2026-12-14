@@ -77,6 +77,7 @@ def test_bundled_corrections_validate_with_sourced_factors():
     assert rows["VEDL"]["factor"] == pytest.approx(289.5 / 773.6)
     assert rows["TRENT"]["factor"] == pytest.approx(2 / 3)
     assert rows["TRENT"]["apply_before"] == "2026-01-01"
+    assert rows["MOTHERSON"]["factor"] == pytest.approx(200 * 4 / 9 / 64.151299)
 
 
 def test_demerger_removes_the_false_fall_and_keeps_the_market_move():
@@ -125,6 +126,34 @@ def test_other_instruments_are_untouched():
     raw = snapshot("B", [100, 100, 38, 39])
     fixed, records = apply_corrections(raw, validate_corrections(demerger()))
     assert fixed["bars"] == raw["bars"] and records == []
+
+
+def test_overadjusted_demerger_raises_earlier_prices():
+    payload = {
+        "schema_version": 1,
+        "tolerance": 0.1,
+        "corrections": [
+            {
+                "instrument_id": "A",
+                "event": "demerger_overadjusted",
+                "ex_date": "2026-01-03",
+                "apply_before": "2026-01-03",
+                # True pre-open 85 vs close 100; later 1:1 bonus halves prices;
+                # vendor shows 30 before the event instead of 42.5.
+                "inputs": {
+                    "previous_close": 100.0,
+                    "spos_price": 85.0,
+                    "later_adjustment": 0.5,
+                    "vendor_previous_close": 30.0,
+                },
+                "sources": SOURCE,
+            }
+        ],
+    }
+    raw = snapshot("A", [30, 30, 41, 42])
+    fixed, records = apply_corrections(raw, validate_corrections(payload))
+    assert closes(fixed)[:2] == pytest.approx([42.5, 42.5])
+    assert records[0]["return_after_correction"] == pytest.approx(41 / 42.5 - 1)
 
 
 def test_bonus_factor():

@@ -114,13 +114,14 @@ and ISIN changes between consecutive lists.
 
 An audit of the October 2026 download (2021-04-01 to 2026-10-09, all 101
 series complete to the last date) found Yahoo artefacts that would distort
-momentum and backtest returns if used unadjusted. All three are now corrected
+momentum and backtest returns if used unadjusted. All are now corrected
 when prices are read ([method](price-data.md#corporate-action-corrections)):
 
 | Instrument | Date | One-day "return" | Cause |
 | --- | --- | --- | --- |
 | VEDL | 2026-04-30 | -64.9% | Demerger; parent price not adjusted |
 | TMPV (Tata Motors) | 2025-10-14 | -40.2% | Commercial-vehicle demerger; not adjusted |
+| MOTHERSON | 2022-01-14 | +28.6% | Wiring-harness demerger over-adjusted by Yahoo; the real ex-date move was about -7% from the pre-open price. Found in the stage 2 check of the largest remaining moves |
 | TRENT | 2026-01-01 | -33.0% | 1:2 bonus issue, ex-date 2026-06-04 (factor 0.6667). Yahoo adjusted prices only from 1 January 2026, leaving a false step on that date |
 
 Other large moves are real market events (Adani group, January-February 2023

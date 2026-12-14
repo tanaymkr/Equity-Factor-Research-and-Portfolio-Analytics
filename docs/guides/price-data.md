@@ -51,9 +51,11 @@ event is multiplied by a factor:
 | --- | --- |
 | Demerger | NSE special pre-open session price on the ex-date ÷ previous close. NSE uses this price to separate the parent from the demerged businesses, so the factor removes the value that left and no market movement |
 | Bonus issue | shares held ÷ (shares held + bonus shares) |
+| Demerger the vendor over-adjusted | pre-open price × later bonus/split factors ÷ vendor's previous close (above 1: raises the earlier prices to where the demerger rule puts them) |
 
 | Instrument | Event | Ex-date | Factor |
 | --- | --- | --- | --- |
+| MOTHERSON | Wiring-harness demerger (₹234.80 → ₹200.00); Yahoo over-adjusted, leaving a false +28.6% | 2022-01-14 | 1.3856 |
 | TMPV | Commercial-vehicle demerger (₹660.75 → ₹400.00) | 2025-10-14 | 0.6054 |
 | VEDL | Four-way demerger (₹773.60 → ₹289.50) | 2026-04-30 | 0.3742 |
 | TRENT | 1:2 bonus issue; Yahoo adjusted only from 1 January 2026, so the correction applies before that date | 2026-06-04 | 0.6667 |
