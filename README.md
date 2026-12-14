@@ -98,7 +98,7 @@ python scripts/run_price_pipeline.py --download --config outputs/universe/NIFTY1
 Reports are written to `outputs/` (not committed). On Windows, each step also
 has a double-click launcher in `scripts/` (`Run_Company_Analysis.bat`,
 `Run_Screener.bat`, `Run_Universe.bat`, `Run_Universe_Prices.bat`,
-`Run_Price_Pipeline.bat`). Each opens its report when it finishes.
+`Run_Price_Corrections.bat`, `Run_Price_Pipeline.bat`). Each opens its report when it finishes.
 
 ### Development
 

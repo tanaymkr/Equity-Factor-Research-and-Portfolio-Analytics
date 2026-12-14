@@ -69,8 +69,9 @@ Cost-of-acquisition ratios published for tax purposes (Tata Motors 68.85%,
 Vedanta 52.34%) are based on book values, not market prices, so they are not
 used to adjust prices.
 
-To apply new corrections to prices already downloaded, rerun the pipeline
-without `--download`; it reads the stored snapshots.
+To apply new corrections to Nifty 100 prices already downloaded, double-click
+`scripts/Run_Price_Corrections.bat`, or rerun the pipeline without
+`--download`; either reads the stored snapshots and downloads nothing.
 
 ## Offline reuse and audit
 
