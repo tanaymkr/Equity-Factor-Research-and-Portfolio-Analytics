@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "_note": "Rules fixed on 21 December 2026, before the study was first run. The construction is the same as examples/portfolio_study.json; only the signal, the return basis and the stress periods differ.",
+  "membership": "examples/nifty100_changes.json",
+  "return_basis": "total",
+  "signals": [
+    "examples/multi_factor_study.json"
+  ],
+  "_signals_note": "The multi-factor score: the average of the standardised value, quality, momentum and low-volatility scores (a stock needs at least three of the four), restandardised each month.",
+  "attribution": [
+    "examples/value_study.json",
+    "examples/quality_study.json",
+    "examples/momentum_study.json",
+    "examples/low_volatility_study.json"
+  ],
+  "_attribution_note": "Returns are explained by the market and the four component factors' top-minus-bottom-fifth spreads, all on total returns.",
+  "minimum_names": 30,
+  "construction": {
+    "cap": 0.1,
+    "covariance_sessions": 252,
+    "covariance_min_share": 0.95,
+    "covariance_min_days": 150,
+    "_note": "Every scheme is long-only and fully invested with at most 10% in one stock. Covariance uses the previous 252 sessions of daily returns; stocks with less than 95% of those days are left out of covariance-based schemes."
+  },
+  "schemes": [
+    {
+      "label": "Equal weight",
+      "method": "equal",
+      "names": 20
+    },
+    {
+      "label": "Inverse volatility",
+      "method": "inverse_volatility",
+      "names": 20
+    },
+    {
+      "label": "Minimum variance (shrinkage)",
+      "method": "minimum_variance",
+      "names": 40,
+      "covariance": "ledoit_wolf"
+    },
+    {
+      "label": "Minimum variance (sample)",
+      "method": "minimum_variance",
+      "names": 40,
+      "covariance": "sample"
+    },
+    {
+      "label": "Optimised",
+      "method": "mean_variance",
+      "covariance": "ledoit_wolf",
+      "risk_aversion": 10
+    }
+  ],
+  "_schemes_note": "Equal weight and inverse volatility hold the 20 best composite scores. Minimum variance chooses weights among the best 40 using shrinkage or sample covariance. Optimised uses every member: it maximises composite score minus 10 times portfolio variance.",
+  "costs": {
+    "bps_per_side": 20
+  },
+  "risk_free_rate": 0.065,
+  "stress_windows": [
+    {
+      "label": "Election results day (4 Jun 2024)",
+      "start": "2024-06-04",
+      "end": "2024-06-04"
+    }
+  ],
+  "_stress_note": "The multi-factor score starts in mid-2023, after the Adani-Hindenburg sell-off, so that period is not tested."
+}

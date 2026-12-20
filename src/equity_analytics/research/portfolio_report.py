@@ -103,9 +103,13 @@ def render(result):
         if n in result["forecast_check"] or n in {"Equal weight", "Inverse volatility"}
     ]
     mv_name = "Minimum variance (shrinkage)"
-    safest = all(
-        values[mv_name] == max(values[n] for n in schemes)
+    complete = [
+        values
         for values in result["stress"].values()
+        if all(values[n] is not None for n in schemes)
+    ]
+    safest = bool(complete) and all(
+        values[mv_name] == max(values[n] for n in schemes) for values in complete
     )
     worst = min(schemes, key=lambda n: stats[n]["annual_return"])
     beat = [
@@ -139,6 +143,17 @@ def render(result):
     )
     conclusion = " ".join(parts)
     r = result["rules"]
+    names = [n.lower() for n in result.get("spread_studies", [])]
+    studies = (
+        ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else "".join(names)
+    )
+    if names == ["momentum", "low volatility"]:
+        studies = "momentum and\nlow-volatility"
+    returns_text = (
+        "Total returns (dividends reinvested); the index is a price index."
+        if result.get("return_basis") == "total"
+        else "Price returns (dividends excluded)."
+    )
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portfolio study</title><style>{STYLE}</style></head><body><main>
@@ -160,8 +175,7 @@ volatility; this compares it with the volatility over the following month.</p>
 <div class="card">{table(["Scheme", "Forecast volatility", "Realised volatility", "Realised ÷ forecast", "Shrinkage"], forecast_rows)}</div>
 <h2>Attribution</h2>
 <p>Monthly excess returns regressed on the market (NIFTY 100 minus the
-risk-free rate) and the top-minus-bottom-fifth spreads of the momentum and
-low-volatility studies. Coefficients are exposures; alpha is what is left.</p>
+risk-free rate) and the top-minus-bottom-fifth spreads of the {escape(studies)} studies. Coefficients are exposures; alpha is what is left.</p>
 <div class="card">{table(["Scheme", "Alpha a year", *factor_names, "R²"], attribution_rows)}</div>
 <h2>Method</h2><div class="card"><ul>
 <li><b>Signal:</b> {escape(r["_signals_note"])}</li>
@@ -169,7 +183,7 @@ low-volatility studies. Coefficients are exposures; alpha is what is left.</p>
 <li><b>Limits:</b> {escape(r["construction"]["_note"])}</li>
 <li><b>Simulation:</b> daily, holding fixed shares between month-end
 rebalances, with {r["costs"]["bps_per_side"]} bps per side on every rupee traded.
-Price returns (dividends excluded).</li>
+{returns_text}</li>
 <li><b>Universe:</b> Nifty 100 members on each date from
 {escape(result["point_in_time_from"])}.</li></ul></div>
 <p class="sub">Downloads: <a href="daily_levels.csv">daily levels</a> ·

@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "_note": "Rules fixed on 21 December 2026, before the study was first run.",
+  "membership": "examples/nifty100_changes.json",
+  "return_basis": "total",
+  "_return_basis": "Total returns (dividends reinvested), so that high-dividend stocks are not penalised by their dividends; the NIFTY 100 is a price index and the equal-weighted universe is the fair comparison.",
+  "signal": {
+    "name": "quality",
+    "label": "Quality",
+    "fundamentals": "examples/fundamental_data.json",
+    "components": [
+      {
+        "name": "return_on_equity",
+        "winsorise": [
+          0.01,
+          0.99
+        ]
+      },
+      {
+        "name": "low_leverage",
+        "winsorise": [
+          0.01,
+          0.99
+        ]
+      }
+    ],
+    "minimum_components": 1,
+    "_components_note": "Financial Services companies have no leverage score, so they are scored on return on equity alone.",
+    "winsorise": [
+      0.01,
+      0.99
+    ]
+  },
+  "analysis": {
+    "quantiles": 5,
+    "minimum_names": 30,
+    "decay_horizons": [
+      1,
+      2,
+      3,
+      6,
+      9,
+      12
+    ],
+    "robustness_lookbacks": [
+      3,
+      4,
+      6
+    ],
+    "_robustness_note": "The same signal with fiscal years assumed public 3, 4 and 6 months after they end, reported to show whether the conclusion depends on the publication lag; not used to pick the signal.",
+    "robustness_label": "Publication lag"
+  },
+  "portfolio": {
+    "top_fraction": 0.2,
+    "weighting": "equal",
+    "rebalance": "last index session of each month"
+  },
+  "costs": {
+    "bps_per_side": 20,
+    "sensitivity_bps_per_side": [
+      0,
+      10,
+      20,
+      40,
+      60
+    ],
+    "_basis": "Per side, on every rupee traded: securities transaction tax 0.10%, brokerage and exchange charges about 0.03%, stamp duty 0.015% on purchases, and about 0.05% market impact for Nifty 100 stocks."
+  },
+  "risk_free_rate": 0.065,
+  "_risk_free_basis": "Approximate average 91-day Treasury bill yield over 2022-2026; used only for Sharpe ratios.",
+  "test_period_from": "2025-10-01",
+  "_test_period_basis": "Holding months ending on or after this date (the final 12) are held back and reported separately."
+}
