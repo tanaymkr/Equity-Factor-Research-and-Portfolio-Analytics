@@ -225,3 +225,16 @@ def test_point_in_time_membership_limits_scores(tmp_path):
     assert before["S00"].isna().all() and before["S01"].notna().all()
     assert after["S00"].notna().all() and after["S01"].isna().all()
     assert result["membership"]["members_per_date"] == [39, 39]
+
+
+def test_low_volatility_study_report_is_labelled(tmp_path):
+    from equity_analytics.research import factor_report, factor_study
+
+    synthetic_inputs(tmp_path)
+    rules = json.loads((ROOT / "examples/low_volatility_study.json").read_text())
+    rules.pop("membership")
+    rules["test_period_from"] = "2023-09-01"
+    result = factor_study.run(tmp_path / "prices.csv", tmp_path / "config.json", rules)
+    html = factor_report.write(result, tmp_path / "lv").read_text(encoding="utf-8")
+    assert "<h1>Low volatility in Indian large caps</h1>" in html
+    assert "Low volatility (after costs)" in result["series"].columns

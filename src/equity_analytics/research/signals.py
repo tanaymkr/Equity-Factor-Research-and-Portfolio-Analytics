@@ -19,6 +19,17 @@ def momentum(month_end_prices, lookback=12, skip=1):
     return recent / past - 1
 
 
+def low_volatility(daily_prices, dates, window=252, min_obs=200):
+    """Minus the annualised volatility of daily returns over ``window`` sessions.
+
+    Higher scores mean calmer stocks. A stock needs ``min_obs`` daily returns
+    in the window; returns are not computed across missing prices.
+    """
+    returns = daily_prices / daily_prices.shift(1) - 1
+    vol = returns.rolling(window, min_periods=min_obs).std() * (252**0.5)
+    return -vol.reindex(dates)
+
+
 def winsorise(scores, lower=0.01, upper=0.99):
     """Clip each date's scores to its own percentiles, limiting outliers."""
     lo = scores.quantile(lower, axis=1)

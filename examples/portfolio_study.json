@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "_note": "Rules fixed on 20 December 2026, before the portfolio study was first run.",
+  "membership": "examples/nifty100_changes.json",
+  "signals": ["examples/momentum_study.json", "examples/low_volatility_study.json"],
+  "_signals_note": "The composite score is the average of the standardised momentum and low-volatility scores, restandardised each month; a stock needs both.",
+  "minimum_names": 30,
+  "construction": {
+    "cap": 0.1,
+    "covariance_sessions": 252,
+    "covariance_min_share": 0.95,
+    "covariance_min_days": 150,
+    "_note": "Every scheme is long-only and fully invested with at most 10% in one stock. Covariance uses the previous 252 sessions of daily returns; stocks with less than 95% of those days are left out of covariance-based schemes."
+  },
+  "schemes": [
+    {"label": "Equal weight", "method": "equal", "names": 20},
+    {"label": "Inverse volatility", "method": "inverse_volatility", "names": 20},
+    {"label": "Minimum variance (shrinkage)", "method": "minimum_variance", "names": 40, "covariance": "ledoit_wolf"},
+    {"label": "Minimum variance (sample)", "method": "minimum_variance", "names": 40, "covariance": "sample"},
+    {"label": "Optimised", "method": "mean_variance", "covariance": "ledoit_wolf", "risk_aversion": 10}
+  ],
+  "_schemes_note": "Equal weight and inverse volatility hold the 20 best composite scores. Minimum variance chooses weights among the best 40 using shrinkage or sample covariance. Optimised uses every member: it maximises composite score minus 10 times portfolio variance.",
+  "costs": {"bps_per_side": 20},
+  "risk_free_rate": 0.065,
+  "stress_windows": [
+    {"label": "Adani-Hindenburg sell-off (24 Jan to 28 Feb 2023)", "start": "2023-01-24", "end": "2023-02-28"},
+    {"label": "Election results day (4 Jun 2024)", "start": "2024-06-04", "end": "2024-06-04"}
+  ]
+}

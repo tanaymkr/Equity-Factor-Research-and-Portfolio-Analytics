@@ -1,9 +1,8 @@
 # Platform architecture
 
-All code is in the `equity_analytics` package under `src/`. The existing data,
+All code is in the `equity_analytics` package under `src/`. The data,
 universe and price modules use only the Python standard library (SQLite
-included). pandas and NumPy are installed for the factor, backtest, index and
-portfolio work that builds on them.
+included); the research package uses pandas, NumPy and SciPy.
 
 ```mermaid
 flowchart LR
@@ -22,9 +21,8 @@ flowchart LR
     YF --> market --> MDB
     universe -- price config --> market
     RDB --> financials --> screening
-    MDB -.-> research[signals, backtest,<br/>index, portfolio<br/>planned]
-    UDB -.-> research
-    RDB -.-> research
+    UDB -- dated changes --> research[research<br/>signals, studies, indices,<br/>portfolio and risk]
+    MDB -- corrected prices --> research
 ```
 
 ## Packages
@@ -35,7 +33,9 @@ flowchart LR
 | `data` | `research.sqlite`: immutable filing versions, publication dates, ingestion audit trail, as-of queries, company comparison |
 | `screening` | Filters and ranks dated fundamentals; flags any zero-substituted metric without altering source data |
 | `universe` | NSE constituent parsing, dated membership in `universe.sqlite`, survivorship guard, company master, price-config export |
-| `market` | `market.sqlite`: immutable price snapshots, corporate actions, Yahoo adapter, benchmark-calendar returns and reports |
+| `market` | `market.sqlite`: immutable price snapshots, corporate actions, sourced corrections (`corrections.py`), Yahoo adapter, benchmark-calendar returns and reports |
+| `universe.history` | Rebuilds every earlier index list from the stored one and NSE's dated changes, checking each step |
+| `research` | Monthly panels, signals (momentum, low volatility), signal analysis (IC, quintiles, decay), monthly backtests, a daily simulator with drift and costs, factor indices, weighting schemes and shrinkage covariance, risk statistics and attribution, and their HTML reports |
 
 ## Design rules
 
@@ -57,9 +57,12 @@ flowchart LR
 Storage details: [data layer](DATA_LAYER.md), [price data](guides/price-data.md),
 [research universe](guides/universe.md).
 
-## Planned flow
+## Research flow
 
-Dated prices and fundamentals feed factor signals; signals are analysed
-(information coefficient, quantile spreads) before any backtest; portfolio
-construction turns signals into holdings; backtests and index calculations
-consume holdings, prices and costs. See the [roadmap](ROADMAP.md).
+Corrected prices and point-in-time membership feed the signals. Each factor
+study analyses its signal (information coefficient, quintile spreads, decay,
+robustness) before backtesting it monthly with costs. The factor indices and
+the portfolio study turn the same signals into holdings with their own rules
+and run them through the daily simulator, which holds fixed shares between
+resets and charges costs on every rupee traded. Every study and index reads
+its rules from a file in `examples/`. See the [roadmap](ROADMAP.md).
