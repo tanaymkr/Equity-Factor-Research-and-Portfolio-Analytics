@@ -3,29 +3,36 @@
 **Question.** Did stocks with the highest past 12-month returns (skipping the
 latest month) go on to outperform other Nifty 100 stocks?
 
-**Answer.** No. Over 53 months from May 2022 to September 2026 the signal had
-no measurable relationship with next month's returns. A portfolio of the top
-fifth beat the NIFTY 100 index, but by no more than an equal-weighted portfolio
-of every stock, so the outperformance came from equal weighting and
-survivorship bias rather than from momentum.
+**Answer.** No. Over 55 months from May 2022 to November 2026, using the
+Nifty 100 as it actually stood each month, the signal had no relationship
+with next month's returns. A portfolio of the top fifth returned 6.1% a year
+after costs, behind both an equal-weighted portfolio of every member (12.9%)
+and the NIFTY 100 index (10.0%).
 
-Run it yourself: double-click `scripts/Run_Momentum_Study.bat`, or
-`python scripts/run_momentum_study.py`. The report is written to
+An earlier version of this study used today's index list for every year and
+reported 20.3% a year for momentum. Almost all of that came from survivorship
+bias ([below](#what-survivorship-bias-did-to-the-first-version)).
+
+Run it yourself: double-click `scripts/Run_Universe_History_Prices.bat`, then
+`scripts/Run_Momentum_Study.bat`. The report is written to
 `outputs/research/momentum/report.html`.
 
-## Rules, fixed before the first run
+## Rules
 
 All rules are in [`examples/momentum_study.json`](../../examples/momentum_study.json).
+The signal, portfolio, cost and test-period rules were fixed before the first
+run; the universe was later corrected to point-in-time membership, and
+nothing else changed.
 
 | Item | Rule |
 | --- | --- |
-| Universe | Nifty 100 constituents with daily prices from April 2021, after the [corporate-action corrections](../guides/price-data.md#corporate-action-corrections) |
-| Signal | 12-1 momentum: price at month-end t−1 ÷ price at t−12 − 1; winsorised at the 1st/99th percentiles and standardised each month |
+| Universe | Nifty 100 members on each date, rebuilt from [dated NSE changes](../guides/universe.md#historical-membership-point-in-time-universe), with prices after the [corporate-action corrections](../guides/price-data.md#corporate-action-corrections) |
+| Signal | 12-1 momentum: price at month-end t−1 ÷ price at t−12 − 1; winsorised at the 1st/99th percentiles and standardised each month across members |
 | Analysis | Spearman information coefficient (IC) with next month's return; average return by quintile; IC decay over 1–12 months |
-| Portfolio | Top 20% by signal (19 stocks), equal weights, rebalanced on the last index session of each month |
+| Portfolio | Top 20% of members by signal (19–20 stocks), equal weights, rebalanced on the last index session of each month |
 | Costs | 20 basis points per side on every rupee traded (STT 0.10%, brokerage and exchange about 0.03%, stamp duty 0.015% on purchases, impact about 0.05%) |
 | Returns | Price returns for stocks and index; dividends excluded from both |
-| Test period | The final 12 holding months (October 2025 to September 2026) are reported separately |
+| Test period | Holding months ending on or after 1 October 2025 (14 months) are reported separately |
 
 ## Results
 
@@ -33,69 +40,83 @@ All rules are in [`examples/momentum_study.json`](../../examples/momentum_study.
 
 | Period | Months | Mean IC | t-stat |
 | --- | --- | --- | --- |
-| Full period | 53 | −0.001 | −0.03 |
-| In-sample | 41 | −0.000 | −0.01 |
-| Test (held back) | 12 | −0.002 | −0.03 |
+| Full period | 55 | 0.003 | 0.12 |
+| In-sample | 41 | 0.010 | 0.34 |
+| Test (held back) | 14 | −0.018 | −0.45 |
 
-The highest-momentum fifth earned 1.88% a month on average and the lowest
-fifth 1.90%: no spread. IC stays near zero at every horizon up to 12 months.
+The highest-momentum fifth earned 0.83% a month on average, the lowest of the
+five, against 1.14% for the lowest-momentum fifth. IC stays within ±0.02 at
+every horizon up to 12 months.
 
 Other lookbacks, reported for robustness and not used to choose the signal,
-tell the same story. The only notable result is short-term reversal: 3-1
-momentum had a mean IC of −0.049 (t = −2.07), so stocks that rose most over
-the previous quarter tended to lag the next month.
+agree. The one significant result is short-term reversal: 3-1 momentum had a
+mean IC of −0.046 (t = −2.09), so stocks that rose most over the previous
+quarter tended to lag the next month.
 
-### Backtest (full period, 53 months)
+### Backtest (full period, 55 months)
 
 | Series | Return a year | Volatility | Sharpe | Max drawdown |
 | --- | --- | --- | --- | --- |
-| Momentum, after costs | 20.3% | 23.0% | 0.60 | −25.4% |
-| Momentum, before costs | 21.7% | 23.0% | 0.66 | −25.1% |
-| Equal-weighted universe | 20.8% | 17.5% | 0.82 | −19.8% |
-| NIFTY 100 index | 7.2% | 14.6% | 0.05 | −16.4% |
+| Momentum, after costs | 6.1% | 21.7% | −0.02 | −29.5% |
+| Momentum, before costs | 7.5% | 21.7% | 0.05 | −29.0% |
+| Equal-weighted universe | 12.9% | 17.1% | 0.37 | −21.2% |
+| NIFTY 100 index | 10.0% | 15.4% | 0.23 | −16.4% |
 
-Momentum took more risk than the equal-weighted universe (23.0% against 17.5%
-volatility) for slightly less return. One-way turnover averaged 24% a month
-(about 2.9 times a year), so costs took 1.4 percentage points a year at 20 bps
-and would take about 4 points at 60 bps.
+Momentum took more risk than either comparison for less return. One-way
+turnover averaged 27% a month (about 3.2 times a year); costs took 1.4
+percentage points a year at 20 bps and would take 4.1 points at 60 bps.
 
-In the held-back final 12 months the momentum portfolio returned −0.3% after
-costs, against +3.5% for the equal-weighted universe and −6.2% for the index.
+In the held-back final 14 months the momentum portfolio returned −4.8% a year
+after costs, against +7.0% for the equal-weighted universe and +5.8% for the
+index.
 
-## Why the equal-weighted universe beats the index by 13 points a year
+## What survivorship bias did to the first version
 
-Two reasons, and the second is the larger:
+The first version used the October 2026 list for every month. Rerun on the
+same prices and period, the two versions compare as follows:
 
-1. **Equal weighting.** Smaller Nifty 100 members outperformed the largest ones
-   over this period, and equal weighting holds more of them than the
-   cap-weighted index does.
-2. **Survivorship bias.** The universe is the list effective October 2026
-   applied to earlier years. Every stock in it survived, and many entered the
-   index *because* they had risen. Companies that fell out are missing. Any
-   portfolio drawn from this list inherits that head start, which is why the
-   strategy result cannot be compared with the index at face value.
+| Return a year, May 2022 – Nov 2026 | Today's list for every year | List in force each month | Bias |
+| --- | --- | --- | --- |
+| Momentum, after costs | 20.4% | 6.1% | +14.3 points |
+| Equal-weighted universe | 22.1% | 12.9% | +9.2 points |
+| NIFTY 100 index | 10.0% | 10.0% | none |
 
-The comparison between momentum and the equal-weighted universe is fairer,
-since both draw on the same biased list. That comparison shows no momentum
-effect.
+Today's list contains every company that rose enough to join the index and
+none that fell out. Momentum was hit hardest because it buys recent winners,
+and the biased list let it hold future index entrants during the rise that got
+them in. With the correct lists, the equal-weighted universe still beats the
+index by 2.9 points a year, a plausible small-versus-large effect rather than
+the 12 points the biased version showed.
+
+## Data coverage
+
+- Membership is rebuilt from 13 dated NSE changes since 31 March 2022; every
+  rebuilt list has 100 members (101 while Tata Motors' DVR shares were a
+  separate constituent).
+- 98.6% of member-months have prices (5,631 of 5,711). Yahoo Finance serves
+  no prices for four delisted or merged securities (HDFC Ltd, MindTree,
+  Piramal Enterprises and the Tata Motors DVR) and only from July 2026 for
+  ICICI Prudential Life, so these are left out while they were members.
 
 ## Checks
 
-- Headline figures (mean IC, gross momentum return, equal-weighted and index
-  returns) were recomputed independently from `prices.csv` without the
-  project's code and match.
+- The headline figures (mean IC, gross momentum return, equal-weighted
+  return) were recomputed independently from `prices.csv` and the change file
+  without the study's code, and match.
+- The run on the project owner's computer and the run here produce identical
+  results.
 - Tests plant a momentum effect in synthetic prices and confirm the study
-  finds it (IC above 0.3, top fifth ahead of the universe), and check the
-  signal, IC, quintile, turnover, cost and performance arithmetic by hand.
-- No holding month had a missing month-end price.
+  finds it, check that membership switches on the effective date, and check
+  the IC, quintile, turnover, cost and performance arithmetic by hand.
 
 ## Limitations
 
-- Survivorship bias, above. Historical Nifty 100 lists are needed for an
-  unbiased universe.
-- Four and a half years of monthly data is one market regime and too short to
-  detect a small IC reliably. Published Indian studies cover longer periods
-  and wider universes; this result says momentum did not work in Nifty 100
-  stocks *in this window*, not that it never works.
-- Vendor prices with documented corrections; other errors may remain.
+- Members without vendor prices (above) leave a small residual bias.
+- About four and a half years of monthly data: one market regime, and too
+  few observations to detect a small IC. This says momentum did not work in
+  Nifty 100 stocks in this window, not that it never works.
+- Vendor prices with documented corrections. The ITC Hotels (January 2025)
+  and Kwality Wall's (December 2025) demergers each appear as a one-day fall
+  of about 5% in the parent; corrections that small cannot yet be verified
+  against the vendor series and are not applied.
 - Cost estimates; market impact rises with portfolio size.
