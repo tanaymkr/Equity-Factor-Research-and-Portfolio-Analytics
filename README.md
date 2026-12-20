@@ -46,7 +46,7 @@ Built by [Tanay Malekar](https://github.com/tanaymkr).
 - **Point-in-time financial statements.** Every filing version stored with
   its publication date and reconciled before loading; ratios, company
   comparison and a screener (sample data for two companies).
-- **Tested.** 178 automated tests run in continuous integration on every
+- **Tested.** 188 automated tests run in continuous integration on every
   push, including synthetic markets with planted effects that the studies
   must find.
 
@@ -74,7 +74,7 @@ Built by [Tanay Malekar](https://github.com/tanaymkr).
 | Factor studies | ✅&nbsp;Done | Momentum and low volatility: IC, quintiles, decay, robustness, backtests with costs and test periods |
 | Factor indices | ✅&nbsp;Done | Momentum 20 and Low Volatility 20: methodology, daily levels, reviews, factsheets |
 | Portfolio construction and risk | ✅&nbsp;Done | Five weighting schemes, shrinkage covariance, VaR / ES, stress tests, attribution |
-| Fundamentals for the universe | ⏸&nbsp;Needs data | Value and quality factors need dated statements for about 150 companies; see the [roadmap](docs/ROADMAP.md) |
+| Fundamentals for the universe | 🔄&nbsp;In progress | Annual statements for all 146 companies (FY2023–FY2026) with coverage checks and NSE industries; value, quality, size, growth and dividend studies next ([roadmap](docs/ROADMAP.md)) |
 
 ## How it fits together
 
@@ -106,6 +106,7 @@ python -m pip install -e .
 python scripts/run_universe.py --download    # current Nifty 100 list
 python scripts/run_universe_history.py       # add every former member since March 2022
 python scripts/run_price_pipeline.py --download --skip-unavailable --config outputs/universe/NIFTY100/market_config_history.json --output outputs/prices/NIFTY100_HISTORY
+python scripts/run_fundamentals_pipeline.py --download   # annual statements for all 146 companies
 
 # Research (reads the saved prices)
 python scripts/run_factor_study.py --rules examples/momentum_study.json
@@ -120,7 +121,7 @@ python scripts/run_screener.py
 
 Reports are written to `outputs/` (not committed). On Windows, double-click
 `scripts/Run_Universe.bat`, then `scripts/Run_Universe_History_Prices.bat`
-for the data, then `scripts/Run_All_Research.bat` for every study, index and
+and `scripts/Run_Fundamentals.bat` for the data, then `scripts/Run_All_Research.bat` for every study, index and
 report. Each step also has its own launcher.
 
 ### Development
@@ -139,6 +140,7 @@ python -m ruff check .
 src/equity_analytics/
   universe/      NSE index membership, historical lists, company master
   market/        price snapshots, corporate-action corrections, returns
+  fundamentals/  annual statements for the universe: download, storage, checks
   research/      signals, analysis, backtests, indices, portfolio and risk
   data/          financial-statement database, as-of queries, comparison
   financials/    statement contract, reconciliation, ratios
@@ -176,6 +178,7 @@ docs/            write-ups, guides and method notes
 | [Low-volatility study](docs/research/low-volatility-study.md) | [Price data](docs/guides/price-data.md) | [Data layer](docs/DATA_LAYER.md) |
 | [Factor indices](docs/indices/factor-indices.md) | [Company financial analysis](docs/guides/company-analysis.md) | [Financial-analysis conventions](docs/FINANCIAL_ANALYSIS_METHODS.md) |
 | [Portfolio construction and risk](docs/research/portfolio-study.md) | [Screener](docs/guides/screener.md) | [Roadmap](docs/ROADMAP.md) |
+| | [Financial statements for the universe](docs/guides/fundamentals.md) | |
 
 ## Data sources
 
@@ -184,7 +187,9 @@ docs/            write-ups, guides and method notes
 - **Prices:** Yahoo Finance's public chart endpoint, an unofficial source,
   with sourced corrections. Downloaded data is not committed.
 - **Financial statements:** company annual reports, transcribed with page
-  references and publication dates.
+  references and publication dates; for the whole universe, Yahoo Finance's
+  public fundamentals series (about four fiscal years, restated, without
+  publication dates), with industries from NSE's index files.
 
 ## Limitations
 
@@ -196,6 +201,8 @@ docs/            write-ups, guides and method notes
 - No market-capitalisation, sector or dividend data, so indices are equal
   or inverse-volatility weighted, there are no sector limits, and returns
   are price returns.
-- Fundamentals are loaded for two companies only, so value and quality
-  factors are not yet possible.
+- Financial statements for the whole universe cover four fiscal years
+  (FY2023–FY2026) and are the vendor's restated figures, used with an
+  assumed three-month publication lag
+  ([guide](docs/guides/fundamentals.md#how-the-data-behaves)).
 - Nothing here is investment advice.

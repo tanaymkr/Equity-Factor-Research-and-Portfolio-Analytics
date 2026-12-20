@@ -4,7 +4,7 @@ The project builds a factor research platform for Indian equities, from
 point-in-time data to published index methodologies and a portfolio study.
 Each stage was finished, tested and documented before the next one started,
 and each produces a result that can be read on its own. Stages 0–5 are done;
-stages 6 and 7 need a source of financial statements for the whole universe.
+stage 6 has its data pipeline and stage 7 is in progress.
 
 ## Done
 
@@ -27,27 +27,31 @@ stages 6 and 7 need a source of financial statements for the whole universe.
 | 3. Factor indices | Methodologies (eligibility, buffer, weighting, caps, quarterly reviews with a one-month announcement lag), daily levels, review history and factsheets for Momentum 20 and Low Volatility 20 | Done ([indices](indices/factor-indices.md)) |
 | 4. Low volatility | Second price-based factor, analysed the same way | Done: lower risk, no return prediction ([study](research/low-volatility-study.md)) |
 | 5. Portfolio construction and risk | Equal, inverse-volatility, minimum-variance and mean-variance weights with caps; Ledoit–Wolf shrinkage covariance; VaR, Expected Shortfall, drawdown, beta and stress tests; risk-forecast check; attribution | Done ([study](research/portfolio-study.md)). Sector exposure needs sector data |
-| 6. Fundamentals for the universe | Annual statements for the ~150 companies that were members since 2022, through the normalized schema, with publication dates | Not started: needs a data source (below) |
-| 7. Value, quality and multi-factor | Two fundamental factors added to the stage 5 portfolio | Not started: depends on stage 6 |
+| 6. Fundamentals for the universe | Annual statements for all 146 companies that were members since 2022 (FY2023–FY2026), kept as immutable downloads with coverage and consistency checks; the NSE industry of every company | Data pipeline done ([guide](guides/fundamentals.md)) |
+| 7. Value, quality and multi-factor | Value, quality, size, growth and dividend-yield studies on point-in-time statements, then a multi-factor composite | In progress |
 
-## What stages 6 and 7 need
+## How stages 6 and 7 get their data
 
-Value (earnings or book value relative to price) and quality (return on
-equity, leverage) need financial statements for every company that was a
-member, dated by when each was published so a backtest never uses figures
-before they were public. The database already stores that (filing versions
-with publication dates); what is missing is the data. Options, roughly in
-order of cost:
+Value (earnings or book value relative to price), quality (return on equity,
+leverage), size, growth and dividend factors need statements for every
+company that was a member, used only after they were public. The options
+were, roughly in order of cost:
 
 1. **Transcribe annual reports** into the normalized schema: accurate and
    dated, but about 150 companies × 5 years is a large manual job.
-2. **Exchange XBRL filings** (NSE/BSE quarterly results): structured and
+2. **Exchange XBRL filings** (NSE/BSE results): structured and exactly
    dated, but needs a parser for each filing format.
 3. **A paid vendor with point-in-time history** (for example CMIE Prowess or
    Capitaline): fastest, at a cost.
+4. **A free aggregator** (Yahoo Finance): quick, but only about four years,
+   one restated version of each year and no publication dates.
 
-Free aggregator sites show today's restated figures without filing dates,
-which would bring back exactly the look-ahead bias the platform avoids.
+The platform uses option 4 now and keeps option 2 as the upgrade path. The
+missing publication dates are handled with a fixed lag: SEBI requires
+audited annual results within 60 days of the year end, so a fiscal year is
+treated as public three months after it ends, and results are checked with
+longer lags. What a lag cannot remove is restatement bias, which the studies
+report as a limitation ([guide](guides/fundamentals.md#how-the-data-behaves)).
 
 ## Research rules
 
