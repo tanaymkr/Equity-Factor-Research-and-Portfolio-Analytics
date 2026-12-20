@@ -3,48 +3,63 @@
 [![CI](https://github.com/tanaymkr/Equity-Research-Quantitative-Portfolio-Analytics-Platform/actions/workflows/ci.yml/badge.svg)](https://github.com/tanaymkr/Equity-Research-Quantitative-Portfolio-Analytics-Platform/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
 
-A Python and SQLite platform for factor research on Indian listed equities.
-It stores financial statements and index membership as of the date they were
-public, holds five and a half years of audited daily prices for the Nifty 100,
-and runs factor studies on them: signal analysis first, then a backtest with
-costs and a held-back test period.
+Factor research, index construction and portfolio risk on Indian large caps,
+built on point-in-time data. The platform rebuilds the Nifty 100 as it stood
+on every date since March 2022, corrects vendor price errors from sourced
+corporate-action data, tests factor signals before backtesting them, and
+publishes rules-based indices and a portfolio-construction study, all with
+costs and held-back test periods.
 
 Built by [Tanay Malekar](https://github.com/tanaymkr).
 
-## Highlights
+## Findings
 
-- **Momentum study on a point-in-time universe.** 12-1 momentum on the
-  Nifty 100 as it stood each month, May 2022 to November 2026: information
-  coefficient 0.003 (t = 0.12). The top fifth returned 6.1% a year after
-  costs, behind the equal-weighted universe (12.9%) and the index (10.0%).
-  Using today's list for every year instead would have shown 20.4%: 14
-  points of survivorship bias, measured
-  ([write-up](docs/research/momentum-study.md)).
-- **Point-in-time financial data.** Every filing version is stored with its
-  publication date, so a query reconstructs what was public on any date
-  rather than what is known today. Complete statements are loaded only after
-  their balance-sheet, cash-flow and disclosure checks reconcile.
-- **Point-in-time Nifty 100.** Every list since March 2022 rebuilt from 13
-  dated NSE changes, each checked against the next; daily prices from April
-  2021 for all 146 companies that were members, including the 46 that left
+| Study | Result (May 2022 – Nov 2026, point-in-time Nifty 100) |
+| --- | --- |
+| [Momentum](docs/research/momentum-study.md) | No predictive power (information coefficient 0.003, t = 0.12). The top fifth returned 6.1% a year after costs against 12.9% for equal weights and 10.0% for the index. Using today's index list for every year instead would have shown 20.4%: survivorship bias of **14 points a year**, measured |
+| [Low volatility](docs/research/low-volatility-study.md) | No return prediction (IC 0.019, t = 0.59), but lower risk: 14.1% volatility against 15.3% for the index, for 10.4% a year against 9.5% |
+| [Factor indices](docs/indices/factor-indices.md) | Two quarterly rules-based indices. **Low Volatility 20:** 13.3% a year at 11.1% volatility (beta 0.72, Sharpe 0.61) against 12.8% at 13.2% for the NIFTY 100. **Momentum 20:** 13.1% at 18.7% volatility with a −33.7% drawdown |
+| [Portfolio construction](docs/research/portfolio-study.md) | Five weighting schemes on one signal. Minimum variance cut volatility by a quarter and lost least in every stress test; optimising hard on a weak signal did worst. Risk forecasts were within 6% of realised volatility |
+
+## What the platform does
+
+- **Point-in-time universe.** Every Nifty 100 list since March 2022 rebuilt
+  from 13 dated NSE changes, each checked against the next; prices for all
+  146 companies that were members, including the 46 that have since left
   ([method](docs/guides/universe.md#historical-membership-point-in-time-universe)).
-- **Data-quality auditing.** Automated calendar checks and an audit of the
-  vendor data that found unadjusted demergers, a mis-dated bonus adjustment
-  and placeholder rows on market holidays ([findings](docs/guides/universe.md#price-data-problems-found-in-the-first-nifty-100-download)).
-  The corporate-action errors are corrected with sourced factors, each checked
-  against the vendor series before it is applied
+- **Audited prices.** An audit of vendor data found unadjusted and
+  over-adjusted demergers (Tata Motors, Vedanta, Motherson) and a mis-dated
+  bonus adjustment (Trent). Each is corrected with a sourced factor that is
+  checked against the vendor series before it is applied
   ([method](docs/guides/price-data.md#corporate-action-corrections)).
-- **Fundamental analysis and screening.** Growth, margins, returns on
-  capital, leverage and cash conversion from dated statements, with a
-  configurable screener.
-- **Tested.** 164 automated tests run in continuous integration on every push.
+- **Factor research the way practitioners do it.** Rules fixed in a file
+  before the first run; information coefficient, quintile spreads, decay and
+  robustness first; then a backtest with turnover, transaction costs and a
+  held-back test period.
+- **Index construction.** Methodology files covering eligibility, buffers,
+  capping and a review calendar with a one-month announcement lag; daily
+  index levels, review history and factsheets.
+- **Portfolio construction and risk.** Equal, inverse-volatility,
+  minimum-variance and mean-variance weights with position caps; Ledoit–Wolf
+  shrinkage covariance (verified against scikit-learn); VaR, Expected
+  Shortfall, beta, stress tests, risk-forecast checks and factor attribution.
+- **Point-in-time financial statements.** Every filing version stored with
+  its publication date and reconciled before loading; ratios, company
+  comparison and a screener (sample data for two companies).
+- **Tested.** 178 automated tests run in continuous integration on every
+  push, including synthetic markets with planted effects that the studies
+  must find.
 
 ## Screenshots
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/nifty100-prices.png" alt="Nifty 100 price coverage report"><br><sub>Nifty 100 price coverage against the NIFTY 100 benchmark</sub></td>
-    <td width="50%"><img src="docs/images/company-comparison.png" alt="Reported financial comparison of two companies"><br><sub>Point-in-time comparison of reported fundamentals</sub></td>
+    <td width="50%"><img src="docs/images/low-volatility-index.png" alt="Nifty 100 Low Volatility 20 index factsheet"><br><sub>Index factsheet: Nifty 100 Low Volatility 20</sub></td>
+    <td width="50%"><img src="docs/images/portfolio-study.png" alt="Portfolio construction and risk study"><br><sub>Portfolio construction and risk</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/momentum-study.png" alt="Momentum study on the point-in-time Nifty 100"><br><sub>Momentum study on the point-in-time Nifty 100</sub></td>
+    <td width="50%"><img src="docs/images/nifty100-prices.png" alt="Nifty 100 price coverage report"><br><sub>Price coverage against the NIFTY 100 benchmark</sub></td>
   </tr>
 </table>
 
@@ -53,35 +68,30 @@ Built by [Tanay Malekar](https://github.com/tanaymkr).
 | Area | Status | What exists |
 | --- | --- | --- |
 | Financial data (SQL) | ✅&nbsp;Done | Filing versions, publication dates, as-of queries, reconciliation checks, ingestion audit trail |
-| Fundamental analysis | ✅&nbsp;Done | Growth, margins, ROE/ROA/ROCE, liquidity, leverage, cash conversion, company comparison |
-| Screening | ✅&nbsp;Done | Configurable filters on dated fundamentals |
-| Price data | ✅&nbsp;Done | Immutable price snapshots, corporate actions, benchmark-calendar returns |
-| Research universe | ✅&nbsp;Done | Nifty 100 membership rebuilt for every date since March 2022, company master, survivorship guard |
-| Corporate-action corrections | ✅&nbsp;Done | Sourced factors for the Vedanta, Tata Motors and Motherson demergers and the Trent bonus, verified against the vendor series |
-| Momentum study | ✅&nbsp;Done | Point-in-time universe; signal, information coefficient, quintile spreads, decay, backtest with costs and a held-back test period |
-| Momentum index | 🔜&nbsp;Next | Written methodology, daily index levels, turnover |
-| Portfolio construction and risk | ⏳&nbsp;Planned | Weighting schemes, optimiser, VaR / Expected Shortfall, stress tests |
-| Value and quality factors | ⏳&nbsp;Planned | Needs fundamentals for the whole universe |
-
-Stages and research rules are in the [roadmap](docs/ROADMAP.md).
+| Fundamental analysis and screening | ✅&nbsp;Done | Ratios, company comparison, configurable screener |
+| Price data and corrections | ✅&nbsp;Done | Immutable snapshots, sourced corporate-action corrections, benchmark-calendar returns |
+| Point-in-time universe | ✅&nbsp;Done | Nifty 100 membership on every date since March 2022, former members' prices |
+| Factor studies | ✅&nbsp;Done | Momentum and low volatility: IC, quintiles, decay, robustness, backtests with costs and test periods |
+| Factor indices | ✅&nbsp;Done | Momentum 20 and Low Volatility 20: methodology, daily levels, reviews, factsheets |
+| Portfolio construction and risk | ✅&nbsp;Done | Five weighting schemes, shrinkage covariance, VaR / ES, stress tests, attribution |
+| Fundamentals for the universe | ⏸&nbsp;Needs data | Value and quality factors need dated statements for about 150 companies; see the [roadmap](docs/ROADMAP.md) |
 
 ## How it fits together
 
 ```mermaid
 flowchart LR
-    AR[Annual reports] --> FD[(Financial data)]
-    NSE[NSE index lists] --> UV[(Universe)]
+    NSE[NSE index lists<br/>and dated changes] --> UV[(Point-in-time<br/>universe)]
     YF[Daily prices] --> MK[(Price data)]
+    CA[Sourced corporate<br/>actions] --> MK
     UV --> MK
-    FD --> FA[Fundamental analysis] --> SC[Screener]
-    MK -.-> SIG[Signals, backtests,<br/>index, portfolio<br/>planned]
-    UV -.-> SIG
-    FD -.-> SIG
+    MK --> FS[Factor studies]
+    UV --> FS
+    FS --> IDX[Factor indices]
+    FS --> PF[Portfolio construction<br/>and risk]
+    AR[Annual reports] --> FD[(Financial data)] --> FA[Fundamental analysis<br/>and screener]
 ```
 
-Three separate SQLite databases hold financial statements, index membership
-and prices. Each records when every fact became known, and nothing stored is
-ever overwritten. See [the architecture](docs/PLATFORM_ARCHITECTURE.md).
+See [the architecture](docs/PLATFORM_ARCHITECTURE.md).
 
 ## Quick start
 
@@ -92,23 +102,26 @@ git clone https://github.com/tanaymkr/Equity-Research-Quantitative-Portfolio-Ana
 cd Equity-Research-Quantitative-Portfolio-Analytics-Platform
 python -m pip install -e .
 
-python scripts/run_company_analysis.py   # load statements into SQL and compare companies
-python scripts/run_screener.py           # fundamental screener
-python scripts/run_momentum_study.py     # momentum study (needs the Nifty 100 prices below)
-```
-
-The research universe and prices need an internet connection:
-
-```bash
-python scripts/run_universe.py --download
-python scripts/run_universe_history.py   # add every former member since March 2022
+# Data (needs an internet connection)
+python scripts/run_universe.py --download    # current Nifty 100 list
+python scripts/run_universe_history.py       # add every former member since March 2022
 python scripts/run_price_pipeline.py --download --skip-unavailable --config outputs/universe/NIFTY100/market_config_history.json --output outputs/prices/NIFTY100_HISTORY
+
+# Research (reads the saved prices)
+python scripts/run_factor_study.py --rules examples/momentum_study.json
+python scripts/run_factor_study.py --rules examples/low_volatility_study.json
+python scripts/run_factor_index.py
+python scripts/run_portfolio_study.py
+
+# Financial statements
+python scripts/run_company_analysis.py
+python scripts/run_screener.py
 ```
 
-Reports are written to `outputs/` (not committed). On Windows, each step also
-has a double-click launcher in `scripts/` (`Run_Company_Analysis.bat`,
-`Run_Screener.bat`, `Run_Universe.bat`, `Run_Universe_Prices.bat`,
-`Run_Universe_History_Prices.bat`, `Run_Price_Corrections.bat`, `Run_Price_Pipeline.bat`, `Run_Momentum_Study.bat`). Each opens its report when it finishes.
+Reports are written to `outputs/` (not committed). On Windows, double-click
+`scripts/Run_Universe.bat`, then `scripts/Run_Universe_History_Prices.bat`
+for the data, then `scripts/Run_All_Research.bat` for every study, index and
+report. Each step also has its own launcher.
 
 ### Development
 
@@ -124,66 +137,65 @@ python -m ruff check .
 
 ```text
 src/equity_analytics/
+  universe/      NSE index membership, historical lists, company master
+  market/        price snapshots, corporate-action corrections, returns
+  research/      signals, analysis, backtests, indices, portfolio and risk
   data/          financial-statement database, as-of queries, comparison
-  financials/    statement contract, reconciliation, validation, ratios
+  financials/    statement contract, reconciliation, ratios
   screening/     fundamental screener
-  research/      signals, signal analysis, backtests, study reports
-  universe/      NSE index membership and company master
-  market/        price snapshots, returns, reports
 scripts/         command-line entry points and Windows launchers
-examples/        sourced statements, configurations and reference outputs
+examples/        sourced inputs and the rules of every study and index
 tests/           automated tests
-docs/            guides and method notes
-notebooks/       walkthrough of the ratio engine
+docs/            write-ups, guides and method notes
 ```
 
 ## Design decisions
 
-- **Publication date, not period end.** Tega's FY2026 annual report was
-  published on 28 August 2026, so a query as of 1 August 2026 must not see
-  FY2026 figures. Queries select filings by publication date
-  ([data layer](docs/DATA_LAYER.md)).
-- **No survivorship bias.** Applying today's Nifty 100 to earlier years
-  would include only companies that survived and grew. Research uses the list
-  in force on each date, rebuilt from NSE's dated changes; the momentum study
-  measured the bias this removes at 14 points a year
-  ([universe](docs/guides/universe.md)).
+- **No survivorship bias.** Research uses the index list in force on each
+  date, rebuilt from NSE's dated changes; the momentum study measured the
+  bias this removes at 14 points a year.
+- **Rules before results.** Every study and index has a rules file fixed
+  before its first run, a held-back test period and a robustness check that
+  is reported, not used to choose.
+- **Analyse before backtesting.** A signal is judged by its information
+  coefficient and quantile spreads first; a backtest shows what implementing
+  it would have cost.
+- **Publication date, not period end.** Financial facts are selected by when
+  they became public ([data layer](docs/DATA_LAYER.md)).
 - **Missing stays missing.** Prices and statements are never forward-filled
-  or zero-filled; gaps are reported, not hidden.
+  in research; index valuation uses the last traded price, as index
+  providers do, and reports how often.
 - **Immutable, auditable storage.** New information becomes a new version;
   every import records the exact source bytes and their hash.
-- **Analyse before backtesting.** Signals are judged by information
-  coefficient and quantile spreads first, with rules fixed and a test period
-  held back before any strategy result is reported.
 
 ## Documentation
 
-| Guide | Method notes |
-| --- | --- |
-| [Company financial analysis](docs/guides/company-analysis.md) | [Data layer](docs/DATA_LAYER.md) |
-| [Screener](docs/guides/screener.md) | [Financial-analysis conventions](docs/FINANCIAL_ANALYSIS_METHODS.md) |
-| [Research universe](docs/guides/universe.md) | [Code walkthrough](docs/FINANCIAL_ANALYSIS_WALKTHROUGH.md) |
-| [Price data](docs/guides/price-data.md) | [Tega FY2026 statements](docs/TEGA_FY2026_STATEMENTS.md) · [FY2024–25](docs/TEGA_FY2025_STATEMENTS.md) |
-| [Momentum study](docs/research/momentum-study.md) | [Architecture](docs/PLATFORM_ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) |
+| Research | Guides | Method notes |
+| --- | --- | --- |
+| [Momentum study](docs/research/momentum-study.md) | [Research universe](docs/guides/universe.md) | [Architecture](docs/PLATFORM_ARCHITECTURE.md) |
+| [Low-volatility study](docs/research/low-volatility-study.md) | [Price data](docs/guides/price-data.md) | [Data layer](docs/DATA_LAYER.md) |
+| [Factor indices](docs/indices/factor-indices.md) | [Company financial analysis](docs/guides/company-analysis.md) | [Financial-analysis conventions](docs/FINANCIAL_ANALYSIS_METHODS.md) |
+| [Portfolio construction and risk](docs/research/portfolio-study.md) | [Screener](docs/guides/screener.md) | [Roadmap](docs/ROADMAP.md) |
 
 ## Data sources
 
+- **Index membership:** NSE's published constituent lists and NSE Indices
+  press releases for every change (linked in the change file).
+- **Prices:** Yahoo Finance's public chart endpoint, an unofficial source,
+  with sourced corrections. Downloaded data is not committed.
 - **Financial statements:** company annual reports, transcribed with page
-  references and publication dates (sources listed in each guide).
-- **Index membership:** NSE's published constituent lists.
-- **Prices:** Yahoo Finance's public chart endpoint, an unofficial source.
-  Downloaded data is not committed to this repository.
+  references and publication dates.
 
 ## Limitations
 
-- Financial statements are loaded for two companies (Tega Industries and
-  VA Tech Wabag) plus a synthetic example; the Nifty 100 universe has prices
-  but not yet fundamentals.
-- Historical membership starts on 31 March 2022. Five former members (HDFC
-  Ltd, MindTree, Piramal Enterprises, the Tata Motors DVR and ICICI
-  Prudential Life) have no vendor prices while they were members, about 1.4%
-  of member-months.
-- Vendor price history reflects later adjustments, so it is not
-  point-in-time. Known corporate-action errors are corrected; others may
-  remain undetected.
+- About four and a half years of point-in-time history (from March 2022):
+  one market regime, and too short to detect small effects reliably.
+- Five former members (HDFC Ltd, MindTree, Piramal Enterprises, the Tata
+  Motors DVR and ICICI Prudential Life) have no vendor prices while they
+  were members, about 1.4% of member-months.
+- No market-capitalisation, sector or dividend data, so indices are equal
+  or inverse-volatility weighted, there are no sector limits, and returns
+  are price returns.
+- Fundamentals are loaded for two companies only, so value and quality
+  factors are not yet possible.
 - Nothing here is investment advice.

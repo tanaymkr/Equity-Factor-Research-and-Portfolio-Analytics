@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "_note": "Rules fixed on 20 December 2026 before the index was first calculated. Eligibility was corrected the same day, before any result was used, to exclude stocks leaving the Nifty 100 on the effective date.",
+  "universe": {
+    "membership": "examples/nifty100_changes.json",
+    "description": "Nifty 100 members on the reference date that remain members on the effective date (NSE announces its changes about a month ahead), with a price on the reference date",
+    "liquidity_sessions": 126,
+    "liquidity_min_share": 0.9,
+    "_liquidity_note": "A stock must have traded on at least 90% of the 126 sessions (about six months) up to the reference date."
+  },
+  "review": {
+    "effective_months": [
+      3,
+      6,
+      9,
+      12
+    ],
+    "_note": "Quarterly. Data up to the last session of the month before (February, May, August, November) are used; new weights apply from the close of the last session of March, June, September and December."
+  },
+  "costs": {
+    "bps_per_side": 20,
+    "_note": "The index itself is calculated before costs, as published indices are. A version after 20 bps per side is shown to estimate what a fund tracking it would lose."
+  },
+  "base_value": 1000,
+  "risk_free_rate": 0.065,
+  "name": "Nifty 100 Low Volatility 20",
+  "short_name": "Low Volatility 20",
+  "signal": {
+    "name": "low_volatility",
+    "label": "Low volatility",
+    "window_months": 12,
+    "minimum_share": 0.8,
+    "winsorise": [
+      0.01,
+      0.99
+    ]
+  },
+  "selection": {
+    "constituents": 20,
+    "buffer_rank": 30,
+    "minimum_eligible": 50,
+    "_note": "The 20 stocks with the lowest 12-month volatility. A current constituent stays while it ranks 30th or better."
+  },
+  "weighting": {
+    "method": "inverse_volatility",
+    "cap": 0.1,
+    "volatility_months": 12,
+    "_note": "Weights proportional to 1 / 12-month volatility, capped at 10% with the excess spread pro rata."
+  }
+}

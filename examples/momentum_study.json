@@ -4,7 +4,8 @@
   "membership": "examples/nifty100_changes.json",
   "_membership_note": "Added 14 December 2026: each month uses the Nifty 100 list in force on that date instead of the October 2026 list. This corrects the universe; the signal, portfolio, cost and test-period rules are unchanged.",
   "signal": {
-    "name": "12-1 momentum",
+    "name": "momentum",
+    "label": "Momentum",
     "lookback_months": 12,
     "skip_months": 1,
     "winsorise": [
