@@ -3,8 +3,8 @@
 The project builds a factor research platform for Indian equities, from
 point-in-time data to published index methodologies and a portfolio study.
 Each stage was finished, tested and documented before the next one started,
-and each produces a result that can be read on its own. Stages 0–5 are done;
-stage 6 has its data pipeline and stage 7 is in progress.
+and each produces a result that can be read on its own. Every stage is
+done.
 
 ## Done
 
@@ -26,9 +26,9 @@ stage 6 has its data pipeline and stage 7 is in progress.
 | 2b. Point-in-time universe | Nifty 100 lists for every date since March 2022 rebuilt from dated NSE changes; prices for former members; study rerun | Done: survivorship bias measured at 14 points a year for momentum |
 | 3. Factor indices | Methodologies (eligibility, buffer, weighting, caps, quarterly reviews with a one-month announcement lag), daily levels, review history and factsheets for Momentum 20 and Low Volatility 20 | Done ([indices](indices/factor-indices.md)) |
 | 4. Low volatility | Second price-based factor, analysed the same way | Done: lower risk, no return prediction ([study](research/low-volatility-study.md)) |
-| 5. Portfolio construction and risk | Equal, inverse-volatility, minimum-variance and mean-variance weights with caps; Ledoit–Wolf shrinkage covariance; VaR, Expected Shortfall, drawdown, beta and stress tests; risk-forecast check; attribution | Done ([study](research/portfolio-study.md)). Sector exposure needs sector data |
+| 5. Portfolio construction and risk | Equal, inverse-volatility, minimum-variance and mean-variance weights with caps; Ledoit–Wolf shrinkage covariance; VaR, Expected Shortfall, drawdown, beta and stress tests; risk-forecast check; attribution | Done ([study](research/portfolio-study.md)) |
 | 6. Fundamentals for the universe | Annual statements for all 146 companies that were members since 2022 (FY2023–FY2026), kept as immutable downloads with coverage and consistency checks; the NSE industry of every company | Data pipeline done ([guide](guides/fundamentals.md)) |
-| 7. Value, quality and multi-factor | Value, quality, size, growth and dividend-yield studies on point-in-time statements, then a multi-factor composite | In progress |
+| 7. Value, quality and multi-factor | Value, quality, size, growth and dividend-yield studies on point-in-time statements; every factor compared on the same months and total returns; a four-factor composite and its portfolio | Done: no factor significant in 41 months; value and dividend yield ahead, quality, momentum and low volatility behind ([factors](research/fundamental-factors.md), [comparison](research/multi-factor.md)) |
 
 ## How stages 6 and 7 get their data
 
@@ -70,3 +70,14 @@ report as a limitation ([guide](guides/fundamentals.md#how-the-data-behaves)).
   1.4% of member-months).
 - Yahoo is missing six NIFTY 100 index days; returns spanning them are left
   missing rather than filled.
+- Infosys's statements are in US dollars on Yahoo and are left out of the
+  statement-based factors.
+
+## Next
+
+- Parse NSE XBRL results for exact publication dates, figures as first
+  published and history before FY2023.
+- Sector-neutral versions of value and quality, now that every company has
+  an NSE industry.
+- A longer universe (Nifty 200 or 500) for more stocks per month, which
+  shrinks the standard errors that make every result here inconclusive.

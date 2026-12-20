@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "_note": "How studies use the downloaded financial statements. Fixed on 21 December 2026, before any study built on statements was run.",
+  "statements": "outputs/fundamentals/NIFTY100_HISTORY/fundamentals.csv",
+  "industries": "examples/nifty100_industries.json",
+  "corrections": "examples/price_corrections.json",
+  "publication_lag_months": 3,
+  "_lag_basis": "SEBI's listing rules (LODR Regulation 33(3)(d)) require audited annual results within 60 days of the end of the financial year. A fiscal year is used from the month three months after it ends, leaving about a month of margin.",
+  "maximum_age_months": 18,
+  "_age_basis": "A fiscal year is normally replaced 15 months after it ends (12 months plus the lag); 18 gives a late filer three more months before its figures are dropped.",
+  "items": {
+    "profit": [
+      "NetIncomeFromContinuingOperationNetMinorityInterest",
+      "NetIncomeCommonStockholders",
+      "NetIncome"
+    ],
+    "revenue": [
+      "OperatingRevenue",
+      "TotalRevenue"
+    ],
+    "equity": [
+      "CommonStockEquity",
+      "StockholdersEquity"
+    ],
+    "debt": [
+      "TotalDebt"
+    ],
+    "shares": [
+      "OrdinarySharesNumber"
+    ]
+  },
+  "_items_basis": "First available item in each list. Profit is from continuing operations attributable to shareholders, so one-off gains from demergers and disposals (Tata Motors' commercial-vehicle business in FY2026, ITC Hotels in FY2025) do not count as earnings.",
+  "material_demerger_factor": 0.9,
+  "_demerger_basis": "A demerger is material when the parent's special pre-open price was below 90% of its previous close, so more than a tenth of its value left. The price-correction file's demergers (Tata Motors, Vedanta, Motherson) are read from there. Smaller ones (Jio Financial from Reliance in July 2023, ITC Hotels in January 2025, Kwality Wall's from Hindustan Unilever in December 2025) are not treated.",
+  "demergers": [
+    {
+      "instrument_id": "SIEMENS",
+      "ex_date": "2025-04-07",
+      "previous_close": 4939.8,
+      "spos_price": 2571.0,
+      "description": "Siemens Ltd demerged its energy business into Siemens Energy India (one share for each share held; record and ex-date 7 April 2025). The special pre-open session priced Siemens at Rs 2,571 against a previous close of Rs 4,939.80, valuing the energy business at Rs 2,368.80 a share. Yahoo adjusted Siemens' earlier prices itself, so returns need no correction; market values before the ex-date are restored to the traded price.",
+      "sources": [
+        {
+          "title": "Business Today: Siemens shares showing up to 50% fall; opened at Rs 2,571 against a previous close of Rs 4,939.80 (7 April 2025)",
+          "url": "https://www.businesstoday.in/markets/stocks/story/siemens-india-shares-showing-up-to-50-fall-in-some-app-today-heres-why-470929-2025-04-07"
+        },
+        {
+          "title": "NSE Indices press release: corporate action adjustment for Siemens Ltd in Nifty indices (2 April 2025)",
+          "url": "https://niftyindices.com/Press_Release/ind_prs02042025.pdf"
+        },
+        {
+          "title": "Business Today: Siemens Energy shares list at Rs 2,850; spun-off entity valued at Rs 2,368.8 on 7 April 2025",
+          "url": "https://www.businesstoday.in/markets/stocks/story/siemens-energy-shares-list-at-rs-2850-mcap-tops-rs-1-lakh-crore-480958-2025-06-19"
+        }
+      ]
+    }
+  ]
+}

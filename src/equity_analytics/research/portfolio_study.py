@@ -21,11 +21,11 @@ def _load_rules(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def composite_scores(daily_prices, monthly, mask, specs):
-    """Average of each signal's standardised score; both must exist."""
+def composite_scores(daily_prices, monthly, mask, specs, context=None):
+    """Average of each signal's standardised score; all must exist."""
     parts = []
     for spec in specs:
-        raw = factor_study.raw_signal(spec, daily_prices, monthly)
+        raw = factor_study.raw_signal(spec, daily_prices, monthly, context=context)
         raw = raw.loc[mask.index].where(mask)
         lo, hi = spec["winsorise"]
         parts.append(signals.zscore(signals.winsorise(raw, lo, hi)))
@@ -73,11 +73,18 @@ def target_weights(scheme, scores, returns, date, cfg):
 
 def run(prices_csv, config_json, rules):
     specs = [_load_rules(p)["signal"] for p in rules["signals"]]
-    base = {"membership": rules["membership"], "signal": specs[0], "analysis": {}}
+    basis = rules.get("return_basis", "price")
+    base = {
+        "membership": rules["membership"],
+        "signal": specs[0],
+        "analysis": {},
+        "return_basis": basis,
+    }
     prices, benchmark, config, rebalance, monthly, mask, history = factor_study.load(
         prices_csv, config_json, base
     )
-    scores = composite_scores(prices, monthly, mask, specs)
+    context = factor_study.SignalContext(prices_csv, config_json, monthly.index, mask)
+    scores = composite_scores(prices, monthly, mask, specs, context)
     scores = scores.where(monthly.reindex(scores.index).notna())  # must be tradable
     scores = scores.loc[signals.valid_rows(scores, rules["minimum_names"])]
     returns = prices / prices.shift(1) - 1
@@ -153,8 +160,10 @@ def run(prices_csv, config_json, rules):
     # Attribution: monthly excess returns on market and factor spreads.
     month_ends = [d for d in rebalance if start <= d <= end]
     spreads = {}
-    for path in rules["signals"]:
+    for path in rules.get("attribution", rules["signals"]):
         r = _load_rules(path)
+        if "return_basis" in rules:
+            r = {**r, "return_basis": basis}
         study = factor_study.run(prices_csv, config_json, r)
         q = study["quintiles"]
         spreads[f"{r['signal']['label']} spread"] = q[q.columns[-1]] - q[q.columns[0]]
@@ -180,6 +189,8 @@ def run(prices_csv, config_json, rules):
     )
     return {
         "rules": rules,
+        "return_basis": basis,
+        "spread_studies": [n.removesuffix(" spread") for n in spreads],
         "benchmark_id": config["benchmark_id"],
         "start": str(start.date()),
         "end": str(end.date()),

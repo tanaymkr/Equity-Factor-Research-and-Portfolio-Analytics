@@ -83,6 +83,11 @@ def write(result, output):
             "missing_returns",
         )
     }
+    if result.get("return_basis", "price") != "price":
+        summary["return_basis"] = result["return_basis"]
+        summary["signal_coverage"] = result["signal_coverage"]
+    if result.get("statement_notes"):
+        summary["statement_notes"] = result["statement_notes"]
     summary["decay"] = {str(k): v for k, v in result["decay"].items()}
     summary["robustness"] = {str(k): v for k, v in result["robustness"].items()}
     summary["cost_sensitivity"] = {
@@ -237,9 +242,13 @@ def render(result):
         [f"{h} month{'s' if h > 1 else ''} ahead", num(s["mean"], 3), num(s["t_stat"])]
         for h, s in result["decay"].items()
     ]
-    headline_months = rules["signal"].get(
-        "lookback_months", rules["signal"].get("window_months")
+    headline_months = result.get(
+        "headline_robustness",
+        rules["signal"].get("lookback_months", rules["signal"].get("window_months")),
     )
+    statements = result.get("statement_notes")
+    total = result.get("return_basis") == "total"
+    robustness_label = rules["analysis"].get("robustness_label", "Lookback")
     robust_rows = [
         [
             (
@@ -295,11 +304,54 @@ def render(result):
     holdings = result["trades"]["holdings"]
 
     s, p, c = rules["signal"], rules["portfolio"], rules["costs"]
+    entry_text = (
+        "A stock enters once its first fiscal year is public, "
+        f"{headline_months} months after the year ends."
+        if statements
+        else f"A stock enters once it has\n{headline_months} months of history."
+    )
+    returns_text = (
+        "total returns for stocks (dividends reinvested); the index is a price "
+        "index, so it trails a total-return comparison by roughly its dividend "
+        "yield (about 1–1.5% a year)."
+        if total
+        else "price returns for stocks and the index (dividends excluded\nfrom "
+        "both)."
+    )
+    dividend_limitation = (
+        "<li>Returns include dividends but the index does not; the "
+        "equal-weighted universe, on the same basis as the portfolio, is the fair "
+        "comparison.</li>"
+        if total
+        else "<li>Dividends are excluded; equal-weighted portfolios of large caps "
+        "have similar\ndividend yields to the index, so comparisons are broadly "
+        "unaffected.</li>"
+    )
+    statement_limitations = ""
+    if statements:
+        material = [d for d in statements["demergers"] if d["material"]]
+        names = ", ".join(sorted({d["instrument_id"] for d in material}))
+        statement_limitations = (
+            "<li>Financial statements from Yahoo Finance: about four fiscal years, "
+            "one restated version of each and no publication dates, so a fiscal "
+            f"year is assumed public {headline_months} months after it ends. "
+            "Restated years can describe a company as it was later redrawn "
+            "(restatement bias).</li>"
+            f"<li>{pct(result['signal_coverage'], 0)} of member-months have a "
+            "score; companies the vendor has no statements for are left out.</li>"
+            + (
+                f"<li>Around material demergers ({escape(names)}), scores built on "
+                "statements are left out from the ex-date until the first fiscal "
+                "year after it is public "
+                f"({statements['blacked_out_stock_months']} stock-months).</li>"
+                if material
+                else ""
+            )
+        )
     method = f"""<ul>
 <li><b>Universe:</b> {result["stocks"]} Nifty 100 stocks with daily prices
 {result["price_dates"][0]} to {result["price_dates"][1]}, after the
-corporate-action corrections. A stock enters once it has
-{headline_months} months of history.</li>
+corporate-action corrections. {entry_text}</li>
 <li><b>Signal:</b> {escape(signal_text_for(s))}, winsorised at the
 {s["winsorise"][0]:.0%}/{s["winsorise"][1]:.0%} percentiles and standardised each
 month.</li>
@@ -311,8 +363,7 @@ each fifth of stocks ranked by the signal.</li>
 {escape(p["rebalance"])}.</li>
 <li><b>Costs:</b> {c["bps_per_side"]} basis points per side on every rupee traded.
 {escape(c["_basis"])}</li>
-<li><b>Returns:</b> price returns for stocks and the index (dividends excluded
-from both). Sharpe ratios use a {rules["risk_free_rate"]:.1%} risk-free rate.</li>
+<li><b>Returns:</b> {returns_text} Sharpe ratios use a {rules["risk_free_rate"]:.1%} risk-free rate.</li>
 <li><b>Test period:</b> holding months ending on or after
 {escape(rules["test_period_from"])} were held back and are reported separately.
 Rules were fixed before the first run.</li></ul>"""
@@ -340,10 +391,10 @@ tests whether the average differs from zero.</p>
 <div class="card">{table(["Top minus bottom fifth", "Months", "Mean a month", "t-stat", "Positive months"], spread_rows)}</div>
 <h3>Decay and robustness</h3>
 <p>Mean IC against the single month that starts h−1 months after the signal
-date, and IC for other lookbacks (reported to show whether the conclusion
+date, and IC for other {escape(robustness_label.lower())}s (reported to show whether the conclusion
 depends on the headline choice; not used to pick the signal).</p>
 <div class="card">{table(["Horizon", "Mean IC", "t-stat"], decay_rows)}</div>
-<div class="card">{table(["Lookback", "Mean IC", "t-stat", "Positive months"], robust_rows)}</div>
+<div class="card">{table([robustness_label, "Mean IC", "t-stat", "Positive months"], robust_rows)}</div>
 
 <h2>2. Backtest</h2>
 <p>Average one-way turnover {pct(turnover, 0)} a month
@@ -359,8 +410,7 @@ depends on the headline choice; not used to pick the signal).</p>
 few observations to detect a small IC reliably.</li>
 <li>Vendor prices (Yahoo Finance) with documented corrections; other errors may
 remain.</li>
-<li>Dividends are excluded; equal-weighted portfolios of large caps have similar
-dividend yields to the index, so comparisons are broadly unaffected.</li>
+{dividend_limitation}{statement_limitations}
 <li>Costs are estimates; market impact rises with portfolio size.</li></ul></div>
 <p class="sub">Downloads: <a href="monthly_returns.csv">monthly returns</a> ·
 <a href="ic.csv">IC</a> · <a href="quintile_returns.csv">quintile returns</a> ·
@@ -368,7 +418,46 @@ dividend yields to the index, so comparisons are broadly unaffected.</li>
 </main></body></html>"""
 
 
+SIGNAL_TEXT = {
+    "earnings_yield": "profit from continuing operations over market value",
+    "book_to_price": "shareholders' equity over market value",
+    "return_on_equity": "profit over shareholders' equity",
+    "low_leverage": "minus debt over equity, for companies outside Financial "
+    "Services",
+    "size": "minus the logarithm of market value, so smaller companies "
+    "score higher",
+    "revenue_growth": "revenue growth over the previous fiscal year",
+    "profit_growth": "profit growth over the previous fiscal year, when that "
+    "year's profit was positive",
+}
+
+
+def _component_text(spec):
+    name = spec["name"]
+    if name in SIGNAL_TEXT:
+        return f"{name.replace('_', ' ')} ({SIGNAL_TEXT[name]})"
+    return spec.get("label", name.replace("_", " ")).lower()
+
+
 def signal_text_for(spec):
+    if "components" in spec:
+        from .factor_study import component_specs
+
+        parts = [_component_text(c) for c in component_specs(spec)]
+        joined = ", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0]
+        need = spec.get("minimum_components", len(parts))
+        return f"the average of the standardised {joined}" + (
+            f"; a stock needs at least {need} of the {len(parts)}"
+            if need < len(parts)
+            else ""
+        )
+    if spec["name"] in SIGNAL_TEXT:
+        return SIGNAL_TEXT[spec["name"]]
+    if spec["name"] == "dividend_yield":
+        return (
+            f"dividends paid over the last {spec['window_months']} months, each as "
+            "a fraction of the share price the day before it went ex-dividend"
+        )
     if spec["name"] == "momentum":
         return (
             f"return from month-end t-{spec['lookback_months']} to "
