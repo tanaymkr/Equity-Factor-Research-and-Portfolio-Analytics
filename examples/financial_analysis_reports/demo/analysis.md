@@ -27,7 +27,7 @@ Money: INR crore; as of 2026-09-07.
 
 Revenue CAGR: 10.95% over 4 annual intervals.
 
-Five-year synthetic teaching dataset. All figures are invented. FY2026 revenue, cash and debt match the Milestone 1 DCF anchor. EBITDA is operating EBIT plus D&A; total debt includes leases in this example. This is not Tega data.
+Five-year synthetic teaching dataset. All figures are invented. EBITDA is operating EBIT plus D&A; total debt includes leases in this example. This is not Tega data.
 
 ## Unavailable metrics and checks
 
