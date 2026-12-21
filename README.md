@@ -1,6 +1,6 @@
-# Indian Equity Quantitative Research Platform
+# Equity Factor Research and Portfolio Analytics
 
-[![CI](https://github.com/tanaymkr/Equity-Research-Quantitative-Portfolio-Analytics-Platform/actions/workflows/ci.yml/badge.svg)](https://github.com/tanaymkr/Equity-Research-Quantitative-Portfolio-Analytics-Platform/actions/workflows/ci.yml)
+[![CI](https://github.com/tanaymkr/Equity-Factor-Research-and-Portfolio-Analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/tanaymkr/Equity-Factor-Research-and-Portfolio-Analytics/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
 
 Factor research, index construction and portfolio risk on Indian large caps,
@@ -113,8 +113,8 @@ See [the architecture](docs/PLATFORM_ARCHITECTURE.md).
 Requires Python 3.11 or later.
 
 ```bash
-git clone https://github.com/tanaymkr/Equity-Research-Quantitative-Portfolio-Analytics-Platform.git
-cd Equity-Research-Quantitative-Portfolio-Analytics-Platform
+git clone https://github.com/tanaymkr/Equity-Factor-Research-and-Portfolio-Analytics.git
+cd Equity-Factor-Research-and-Portfolio-Analytics
 python -m pip install -e .
 
 # Data (needs an internet connection)
