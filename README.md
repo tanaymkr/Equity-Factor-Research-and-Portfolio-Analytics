@@ -6,9 +6,11 @@
 Factor research, index construction and portfolio risk on Indian large caps,
 built on point-in-time data. The platform rebuilds the Nifty 100 as it stood
 on every date since March 2022, corrects vendor price errors from sourced
-corporate-action data, tests factor signals before backtesting them, and
-publishes rules-based indices and a portfolio-construction study, all with
-costs and held-back test periods.
+corporate-action data, and uses each company's financial statements only
+once they were public. On that base it tests seven factors (momentum, low
+volatility, value, quality, size, growth, dividend yield) and a multi-factor
+composite, publishes rules-based indices and runs a portfolio-construction
+and risk study, all with costs and held-back test periods.
 
 Built by [Tanay Malekar](https://github.com/tanaymkr).
 
